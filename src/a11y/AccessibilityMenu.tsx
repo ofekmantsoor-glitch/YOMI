@@ -53,10 +53,9 @@ export function AccessibilityMenu({ statementPath }: { statementPath: string }) 
         aria-controls={panelId}
         onClick={() => (open ? close() : setOpen(true))}
         aria-label="תפריט נגישות"
-        className="glass inline-flex items-center justify-center gap-1.5 rounded-full min-h-11 min-w-11 px-3 text-sm font-medium text-primary"
+        className="glass inline-flex items-center justify-center rounded-full size-11 text-primary"
       >
-        <Accessibility aria-hidden size={20} />
-        <span aria-hidden className="hidden sm:inline">נגישות</span>
+        <Accessibility aria-hidden size={22} />
       </button>
 
       {open && (
