@@ -23,6 +23,13 @@ export const copy = {
   discussOption: 'חשוב לי לדבר על זה בפגישה',
   discussHint: 'המטפל יראה את הסימון כשיעבור על השבוע לקראת הפגישה.',
   discussNote: 'מה חשוב לך להעלות? (רשות)',
+  appName: 'יומי',
+  skipToContent: 'דילוג לתוכן הראשי',
+  newWindow: '(נפתח בחלון חדש)',
+  a11yMenu: 'נגישות',
+  a11yMenuTitle: 'הגדרות תצוגה',
+  a11yBrowserHint: 'ההגדרות נשמרות במכשיר הזה בלבד. אפשר גם להגדיל טקסט בהגדרות הדפדפן או הטלפון.',
+  a11yStatementTitle: 'הצהרת נגישות',
 } as const
 
 export const taskTypeLabel: Record<TaskType, string> = { behavioral: 'משימה התנהגותית', thought: 'משימה מחשבתית' }

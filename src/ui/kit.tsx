@@ -4,6 +4,7 @@ import { Link, useBlocker } from 'react-router'
 import { Check, Loader2 } from 'lucide-react'
 import { copy, errorText, genericError } from '../copy'
 import { ApiError } from '../data/types'
+import { usePageTitle } from './a11y'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -28,13 +29,16 @@ export function LinkButton({ to, variant = 'primary', className, children }: { t
 export const Card = ({ className, children }: { className?: string; children: ReactNode }) =>
   <div className={cx('glass rounded-lg p-5', className)}>{children}</div>
 
-export const Page = ({ title, lead, children, wide }: { title: string; lead?: ReactNode; children: ReactNode; wide?: boolean }) => (
-  <main className={cx('mx-auto px-5 py-6', wide ? 'max-w-6xl' : 'max-w-xl')}>
-    <h1 className="text-[1.75rem] leading-tight font-semibold mb-2">{title}</h1>
-    {lead && <p className="text-muted mb-6">{lead}</p>}
-    {children}
-  </main>
-)
+export function Page({ title, lead, children, wide }: { title: string; lead?: ReactNode; children: ReactNode; wide?: boolean }) {
+  usePageTitle(title)
+  return (
+    <main className={cx('mx-auto px-5 py-6', wide ? 'max-w-6xl' : 'max-w-xl')}>
+      <h1 className="text-[1.75rem] leading-tight font-semibold mb-2">{title}</h1>
+      {lead && <p className="text-muted mb-6">{lead}</p>}
+      {children}
+    </main>
+  )
+}
 
 export const Tag = ({ children, tone = 'lilac' }: { children: ReactNode; tone?: 'lilac' | 'apricot' | 'blue' }) => (
   <span className={cx('inline-flex items-center rounded-full px-3 py-0.5 text-sm font-medium',
@@ -115,7 +119,7 @@ export function Slider({ label, value, onChange }: { label: string; value: numbe
 
 export const Stepper = ({ step, total }: { step: number; total: number }) => (
   <div className="mb-6">
-    <p className="text-sm font-medium text-primary mb-2">שלב {step} מתוך {total}</p>
+    <p className="text-sm font-medium text-primary mb-2" aria-live="polite">שלב {step} מתוך {total}</p>
     <div className="flex gap-2" aria-hidden>
       {Array.from({ length: total }, (_, i) => <span key={i} className={cx('h-1.5 flex-1 rounded-full', i < step ? 'bg-primary' : 'bg-primary-fixed')} />)}
     </div>
@@ -162,7 +166,7 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
   return state
 }
 
-export const Loading = () => <p className="text-muted px-5 py-10 text-center" role="status">טוען…</p>
+export const Loading = () => <main><p className="text-muted px-5 py-10 text-center" role="status">טוען…</p></main>
 
 /**
  * Save flow (P-10): button disabled while saving, confirmation only after success,
@@ -208,6 +212,7 @@ export function SaveBar({ state, error, onSave, disabled, label = copy.saveRepor
 
 /** Shown in place of the form, only after the save succeeded. */
 export function Saved() {
+  usePageTitle('הדיווח נשמר')
   return (
     <main className="mx-auto max-w-xl px-5 py-10 text-center">
       <div className="mx-auto mb-6 grid size-28 place-items-center rounded-full glass-strong">

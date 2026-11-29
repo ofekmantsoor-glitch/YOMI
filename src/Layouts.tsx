@@ -4,23 +4,37 @@ import { Info, LogOut } from 'lucide-react'
 import { DemoBanner } from './ui/DemoBanner'
 import { HelplineButton } from './ui/HelplineButton'
 import { api, demo, isLocalMode } from './data/api'
+import { A11yFooterLink, AccessibilityMenu, Content, SkipLink } from './ui/a11y'
 
 export function PatientLayout() {
   return (
     <>
-      <DemoBanner />
-      <header className="mx-auto max-w-xl flex items-center justify-between gap-2 px-5 pt-3">
-        <Link to="/" className="text-xl font-semibold text-primary min-h-11 inline-flex items-center">יומי</Link>
-        <nav className="flex items-center gap-1">
-          <Link to="/about" className="inline-flex items-center gap-1.5 rounded-full min-h-11 px-3 text-sm font-medium text-primary">
-            <Info aria-hidden size={18} />מה המטפל רואה
-          </Link>
-          <HelplineButton />
-        </nav>
+      <SkipLink />
+      <header>
+        <DemoBanner />
+        <div className="mx-auto max-w-xl flex flex-wrap items-center justify-between gap-2 px-5 pt-3">
+          <Link to="/" className="text-xl font-semibold text-primary min-h-11 inline-flex items-center">יומי</Link>
+          <nav aria-label="ניווט ראשי" className="flex flex-wrap items-center gap-1">
+            <Link to="/about" className="inline-flex items-center gap-1.5 rounded-full min-h-11 px-3 text-sm font-medium text-primary">
+              <Info aria-hidden size={18} />מה המטפל רואה
+            </Link>
+            <AccessibilityMenu statementPath="/accessibility" />
+            <HelplineButton />
+          </nav>
+        </div>
       </header>
-      <Outlet />
-      <DevBar />
+      <Content><Outlet /></Content>
+      <Footer statementPath="/accessibility" />
     </>
+  )
+}
+
+function Footer({ statementPath }: { statementPath: string }) {
+  return (
+    <footer className="mx-auto max-w-xl px-5 pt-10 text-sm">
+      <A11yFooterLink to={statementPath} />
+      <DevBar />
+    </footer>
   )
 }
 
@@ -30,21 +44,27 @@ export function TherapistLayout() {
   const t = api.currentTherapist()
   return (
     <>
-      <DemoBanner />
-      <header className="mx-auto max-w-6xl flex items-center justify-between gap-2 px-5 pt-3">
-        <Link to="/therapist" className="text-xl font-semibold text-primary min-h-11 inline-flex items-center">YOMI · מרחב המטפל</Link>
-        {t && (
+      <SkipLink />
+      <header>
+        <DemoBanner />
+        <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2 px-5 pt-3">
+          <Link to="/therapist" className="text-xl font-semibold text-primary min-h-11 inline-flex items-center">
+            <span lang="en">YOMI</span>&nbsp;· מרחב המטפל
+          </Link>
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted hidden sm:inline">{t.display_name}</span>
-            <button onClick={() => { api.therapistLogout(); navigate('/therapist/login') }}
-              className="inline-flex items-center gap-1.5 rounded-full min-h-11 px-3 font-medium text-primary">
-              <LogOut aria-hidden size={18} />יציאה
-            </button>
+            <AccessibilityMenu statementPath="/therapist/accessibility" />
+            {t && <>
+              <span className="text-muted hidden sm:inline">{t.display_name}</span>
+              <button onClick={() => { api.therapistLogout(); navigate('/therapist/login') }}
+                className="inline-flex items-center gap-1.5 rounded-full min-h-11 px-3 font-medium text-primary">
+                <LogOut aria-hidden size={18} />יציאה
+              </button>
+            </>}
           </div>
-        )}
+        </div>
       </header>
-      <Outlet />
-      <DevBar />
+      <Content><Outlet /></Content>
+      <Footer statementPath="/therapist/accessibility" />
     </>
   )
 }
@@ -54,7 +74,7 @@ function DevBar() {
   const [fail, setFail] = useState(demo.failSaves)
   if (!isLocalMode) return null
   return (
-    <details className="mx-auto max-w-xl px-5 pb-6 pt-10 text-sm text-muted">
+    <details className="pb-6 pt-4 text-muted">
       <summary className="cursor-pointer min-h-11 inline-flex items-center">כלי הדגמה (מצב מקומי)</summary>
       <div className="glass rounded-md p-4 mt-2 space-y-3">
         <p>הנתונים נשמרים רק בזיכרון של הדפדפן ונמחקים ברענון הדף. כדאי לעבור בין המסכים רק בקישורים.</p>

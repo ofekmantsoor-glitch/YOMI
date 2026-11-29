@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router'
-import { Phone, MessageCircle } from 'lucide-react'
+import { ExternalLink, Phone, MessageCircle } from 'lucide-react'
 import { copy } from '../copy'
+import { usePageTitle } from '../ui/a11y'
 
 const lines = [
   { name: 'ער״ן: עזרה ראשונה נפשית', detail: '1201 · כל שעות היממה', href: 'tel:1201', Icon: Phone },
@@ -10,6 +11,7 @@ const lines = [
 
 export function Helplines() {
   const navigate = useNavigate()
+  usePageTitle(copy.helpTitle)
   return (
     <main className="mx-auto max-w-md px-5 py-6">
       <h1 className="text-2xl font-semibold mb-2">{copy.helpTitle}</h1>
@@ -28,6 +30,10 @@ export function Helplines() {
                 <span className="block font-medium">{name}</span>
                 <span className="block text-muted text-sm">{detail}</span>
               </span>
+              {href.startsWith('http') && <>
+                <ExternalLink aria-hidden size={18} className="text-muted ms-auto shrink-0" />
+                <span className="sr-only">{copy.newWindow}</span>
+              </>}
             </a>
           </li>
         ))}

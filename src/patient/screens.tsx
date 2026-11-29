@@ -8,6 +8,7 @@ import { EMOTIONS, MAX_EMOTIONS, NON_COMPLETION_REASONS, OTHER_EMOTION, type Non
 import { doneCount, isNew, localDate, therapeuticWeek, weeklyTarget } from '../domain/week'
 import { frequencyText } from '../domain/format'
 import { Button, Card, Chips, ErrorNote, EventTimeField, eventAtIso, LinkButton, Loading, messageFor, Page, SaveBar, Saved, Slider, Stepper, Tag, TextField, useLoad, useSave } from '../ui/kit'
+import { usePageTitle } from '../ui/a11y'
 
 export function RequirePatient() {
   return api.currentPatient() ? <Outlet /> : <Navigate to="/join" replace />
@@ -142,13 +143,16 @@ function useDiscuss() {
   return { value, field, dirty: on || Boolean(note) }
 }
 
-const TaskHeader = ({ task }: { task: Task }) => (
-  <div className="mb-6">
-    <Tag tone={task.type === 'behavioral' ? 'blue' : 'lilac'}>{taskTypeLabel[task.type]}</Tag>
-    <h1 className="text-[1.75rem] leading-tight font-semibold mt-2">{task.title}</h1>
-    {task.instruction && <p className="text-muted mt-1">{task.instruction}</p>}
-  </div>
-)
+function TaskHeader({ task, kind }: { task: Task; kind: string }) {
+  usePageTitle(`${kind}: ${task.title}`)
+  return (
+    <div className="mb-6">
+      <Tag tone={task.type === 'behavioral' ? 'blue' : 'lilac'}>{taskTypeLabel[task.type]}</Tag>
+      <h1 className="text-[1.75rem] leading-tight font-semibold mt-2">{task.title}</h1>
+      {task.instruction && <p className="text-muted mt-1">{task.instruction}</p>}
+    </div>
+  )
+}
 
 // ── P-05 ──
 function BehavioralReport({ task }: { task: Task }) {
@@ -167,7 +171,7 @@ function BehavioralReport({ task }: { task: Task }) {
   }
   return (
     <main className="mx-auto max-w-xl px-5 py-6">
-      <TaskHeader task={task} />
+      <TaskHeader task={task} kind="דיווח" />
       <div className="glass rounded-lg p-5 space-y-6">
         <Chips legend="איך זה הלך?" selected={status ? [status] : []} onToggle={setStatus}
           options={[{ value: 'done', label: 'בוצע' }, { value: 'partial', label: 'בוצע חלקית' }]} />
@@ -192,7 +196,7 @@ function NonCompletion({ task }: { task: Task }) {
   if (save.state === 'saved') return <Saved />
   return (
     <main className="mx-auto max-w-xl px-5 py-6">
-      <TaskHeader task={task} />
+      <TaskHeader task={task} kind="לא ביצעתי" />
       <div className="glass rounded-lg p-5 space-y-6">
         <Chips legend="מה הפריע?" columns selected={reason ? [reason] : []} onToggle={setReason}
           options={(Object.keys(NON_COMPLETION_REASONS) as NonCompletionReason[]).map(r => ({ value: r, label: NON_COMPLETION_REASONS[r] }))} />
@@ -210,6 +214,7 @@ function NonCompletion({ task }: { task: Task }) {
 function ThoughtReport({ task }: { task: Task }) {
   const navigate = useNavigate()
   const [step, setStep] = useState(1)
+  usePageTitle(`ניטור מחשבות, שלב ${step} מתוך 3: ${task.title}`)
   const [situation, setSituation] = useState('')
   const [picked, setPicked] = useState<string[]>([])
   const [intensity, setIntensity] = useState<Record<string, number | null>>({})
@@ -234,7 +239,7 @@ function ThoughtReport({ task }: { task: Task }) {
         className="inline-flex items-center gap-1 min-h-11 text-primary font-medium mb-2">
         <ArrowRight aria-hidden size={20} />{step > 1 ? 'חזרה לשלב הקודם' : 'חזרה'}
       </button>
-      <p className="text-sm text-muted">{task.title}</p>
+      <h1 className="text-xl font-semibold">{task.title}</h1>
       <Stepper step={step} total={3} />
       <div className="glass rounded-lg p-5 space-y-6">
         {step === 1 && <>
