@@ -74,6 +74,33 @@ body {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* Accessibility menu options (src/a11y). Each one is a class on <html>; text size is the root font-size. */
+html.a11y-no-motion *, html.a11y-no-motion *::before, html.a11y-no-motion *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+html.a11y-links a { text-decoration: underline !important; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+html.a11y-font {
+  --font-sans: Arial, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.03em; word-spacing: 0.12em;
+}
+html.a11y-font body { line-height: 1.8; }
+html.a11y-contrast {
+  --color-canvas: #ffffff;
+  --color-ink: #000000;
+  --color-muted: #1e2538;
+  --color-outline: #1e2538;
+  --color-outline-variant: #1e2538;
+  --color-primary: #002f6c;
+  --color-primary-container: #001b3c;
+  --color-on-secondary-container: #2a1f63;
+  --color-tertiary: #4a2000;
+}
+html.a11y-contrast body { background: #ffffff; }
+html.a11y-contrast .glass, html.a11y-contrast .glass-strong {
+  background: #ffffff; backdrop-filter: none; border: 2px solid #1e2538; box-shadow: none;
+}
+html.a11y-contrast :focus-visible { outline: 4px solid #000000; outline-offset: 2px; }
+
 /* 0–100 slider: no fill and a hollow thumb until the person gives a value, so nothing reads as a default answer.
    RTL: 0 is on the right, so the fill grows from the right. --fill is set inline in ui/kit.tsx. */
 .yomi-range { appearance: none; background: transparent; height: 2.75rem; cursor: pointer; width: 100%; }
