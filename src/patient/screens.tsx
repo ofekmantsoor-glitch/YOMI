@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, Outlet, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowRight } from 'lucide-react'
-import { api, type BehavioralPayload, type ReportInput, type Task } from '../data/api'
+import { api, type BehavioralPayload, type DiscussFlag, type ReportInput, type Task } from '../data/api'
 import { copy, taskTypeLabel } from '../copy'
 import { EMOTIONS, MAX_EMOTIONS, NON_COMPLETION_REASONS, OTHER_EMOTION, type NonCompletionReason } from '../domain/assumptions'
 import { doneCount, isNew, localDate, therapeuticWeek, weeklyTarget } from '../domain/week'
@@ -125,6 +125,24 @@ function useReportDraft(task: Task, dirty: boolean) {
   return { save, submit, eventAt, setEventAt }
 }
 
+/** "חשוב לי לדבר על זה בפגישה" (proposal). Patient-driven only: nothing is inferred, nobody is notified. */
+function useDiscuss() {
+  const [on, setOn] = useState(false)
+  const [note, setNote] = useState('')
+  const value: DiscussFlag['discuss'] = on ? { note: note.trim() } : null
+  const field = (
+    <div className="space-y-3">
+      <Chips legend={copy.discussLegend} multiple selected={on ? ['discuss'] : []} onToggle={() => setOn(v => !v)}
+        options={[{ value: 'discuss', label: copy.discussOption }]} />
+      {on && <>
+        <p className="text-sm text-muted">{copy.discussHint}</p>
+        <TextField label={copy.discussNote} value={note} onChange={setNote} maxLength={200} />
+      </>}
+    </div>
+  )
+  return { value, field, dirty: on || Boolean(note) }
+}
+
 function TaskHeader({ task, kind }: { task: Task; kind: string }) {
   usePageTitle(`${kind}: ${task.title}`)
   return (
@@ -143,12 +161,13 @@ function BehavioralReport({ task }: { task: Task }) {
   const [after, setAfter] = useState<number | null>(null)
   const [note, setNote] = useState('')
   const [invalid, setInvalid] = useState(false)
-  const { save, submit, eventAt, setEventAt } = useReportDraft(task, Boolean(status || before != null || after != null || note))
+  const discuss = useDiscuss()
+  const { save, submit, eventAt, setEventAt } = useReportDraft(task, Boolean(status || before != null || after != null || note || discuss.dirty))
   if (save.state === 'saved') return <Saved />
   const onSave = () => {
     if (!status) return setInvalid(true)
     setInvalid(false)
-    submit({ kind: 'behavioral', payload: { status, distress_before: before, distress_after: after, note: note.trim() } })
+    submit({ kind: 'behavioral', payload: { status, distress_before: before, distress_after: after, note: note.trim(), discuss: discuss.value } })
   }
   return (
     <main className="mx-auto max-w-xl px-5 py-6">
@@ -160,6 +179,7 @@ function BehavioralReport({ task }: { task: Task }) {
         <Slider label="מצוקה אחרי (רשות)" value={after} onChange={setAfter} />
         <TextField label="הערה (רשות)" value={note} onChange={setNote} multiline />
         <EventTimeField value={eventAt} onChange={setEventAt} />
+        {discuss.field}
         {invalid && <ErrorNote>צריך לבחור ״בוצע״ או ״בוצע חלקית״.</ErrorNote>}
         <SaveBar state={save.state} error={save.error} onSave={onSave} />
       </div>
@@ -171,7 +191,8 @@ function BehavioralReport({ task }: { task: Task }) {
 function NonCompletion({ task }: { task: Task }) {
   const [reason, setReason] = useState<NonCompletionReason | null>(null)
   const [note, setNote] = useState('')
-  const { save, submit, eventAt, setEventAt } = useReportDraft(task, Boolean(reason || note))
+  const discuss = useDiscuss()
+  const { save, submit, eventAt, setEventAt } = useReportDraft(task, Boolean(reason || note || discuss.dirty))
   if (save.state === 'saved') return <Saved />
   return (
     <main className="mx-auto max-w-xl px-5 py-6">
@@ -181,8 +202,9 @@ function NonCompletion({ task }: { task: Task }) {
           options={(Object.keys(NON_COMPLETION_REASONS) as NonCompletionReason[]).map(r => ({ value: r, label: NON_COMPLETION_REASONS[r] }))} />
         <TextField label="הערה (רשות)" value={note} onChange={setNote} multiline />
         <EventTimeField value={eventAt} onChange={setEventAt} />
+        {discuss.field}
         <SaveBar state={save.state} error={save.error} disabled={!reason}
-          onSave={() => reason && submit({ kind: 'non_completion', payload: { reason, note: note.trim() } })} />
+          onSave={() => reason && submit({ kind: 'non_completion', payload: { reason, note: note.trim(), discuss: discuss.value } })} />
       </div>
     </main>
   )
@@ -199,7 +221,8 @@ function ThoughtReport({ task }: { task: Task }) {
   const [otherName, setOtherName] = useState('')
   const [thought, setThought] = useState('')
   const [invalid, setInvalid] = useState(false)
-  const { save, submit, eventAt, setEventAt } = useReportDraft(task, Boolean(situation || picked.length || thought))
+  const discuss = useDiscuss()
+  const { save, submit, eventAt, setEventAt } = useReportDraft(task, Boolean(situation || picked.length || thought || discuss.dirty))
   if (save.state === 'saved') return <Saved />
 
   const toggle = (e: string) => setPicked(p => p.includes(e) ? p.filter(x => x !== e) : p.length < MAX_EMOTIONS ? [...p, e] : p)
@@ -207,7 +230,7 @@ function ThoughtReport({ task }: { task: Task }) {
     .map(e => ({ name: e === OTHER_EMOTION ? otherName.trim() || OTHER_EMOTION : e, intensity: intensity[e]! }))
   const onSave = () => {
     if (!situation.trim() && !thought.trim()) return setInvalid(true)
-    submit({ kind: 'thought', payload: { situation: situation.trim(), emotions, thought: thought.trim() } })
+    submit({ kind: 'thought', payload: { situation: situation.trim(), emotions, thought: thought.trim(), discuss: discuss.value } })
   }
 
   return (
@@ -240,6 +263,7 @@ function ThoughtReport({ task }: { task: Task }) {
 
         {step === 3 && <>
           <TextField label="איזו מחשבה עלתה לך באותו רגע?" value={thought} onChange={setThought} multiline />
+          {discuss.field}
           {invalid && <ErrorNote>צריך לכתוב מה קרה או איזו מחשבה עלתה. אפשר לחזור לשלב הראשון.</ErrorNote>}
           <SaveBar state={save.state} error={save.error} onSave={onSave} />
         </>}
