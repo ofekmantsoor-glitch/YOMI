@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import './index.css'
+import { initA11y } from './a11y/store'
+import { AccessibilityStatement } from './a11y/Statement'
 import { PatientLayout, TherapistLayout } from './Layouts'
 import { Helplines } from './patient/Helplines'
 import { Join, MyTasks, NonCompletionScreen, ReportScreen, RequirePatient, Transparency } from './patient/screens'
@@ -15,6 +17,7 @@ const router = createBrowserRouter([
       { path: '/join', element: <Join /> },
       { path: '/help', element: <Helplines /> },
       { path: '/about', element: <Transparency /> },
+      { path: '/accessibility', element: <AccessibilityStatement /> },
       {
         element: <RequirePatient />,
         children: [
@@ -30,6 +33,7 @@ const router = createBrowserRouter([
     element: <TherapistLayout />,
     children: [
       { path: 'login', element: <Login /> },
+      { path: 'accessibility', element: <AccessibilityStatement /> },
       {
         element: <RequireTherapist />,
         children: [
@@ -43,6 +47,8 @@ const router = createBrowserRouter([
     ],
   },
 ])
+
+initA11y()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
