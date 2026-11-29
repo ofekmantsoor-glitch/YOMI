@@ -19,6 +19,10 @@ export const copy = {
   emptyTasks: 'עוד אין כאן משימות. אחרי שהמטפל יגדיר משימה, היא תופיע כאן.',
   emptyWeek: 'בשבוע הזה עוד אין דיווחים.',
   noReportsOnTask: 'עוד אין דיווחים על המשימה בשבוע הזה',
+  discussLegend: 'לפגישה הבאה (רשות)',
+  discussOption: 'חשוב לי לדבר על זה בפגישה',
+  discussHint: 'המטפל יראה את הסימון כשיעבור על השבוע לקראת הפגישה.',
+  discussNote: 'מה חשוב לך להעלות? (רשות)',
 } as const
 
 export const taskTypeLabel: Record<TaskType, string> = { behavioral: 'משימה התנהגותית', thought: 'משימה מחשבתית' }

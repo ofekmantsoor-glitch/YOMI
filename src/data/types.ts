@@ -26,14 +26,21 @@ export interface Task {
   created_at: string
 }
 
-export interface ThoughtPayload { situation: string; emotions: { name: string; intensity: number }[]; thought: string }
-export interface BehavioralPayload {
+/**
+ * "חשוב לי לדבר על זה בפגישה": the patient marks a report to raise at the next session, with an optional line.
+ * Proposal, not yet a spec decision. Lives inside the payload, so it is versioned and encrypted with the content.
+ * Absent or null = not marked.
+ */
+export interface DiscussFlag { discuss?: { note: string } | null }
+
+export interface ThoughtPayload extends DiscussFlag { situation: string; emotions: { name: string; intensity: number }[]; thought: string }
+export interface BehavioralPayload extends DiscussFlag {
   status: 'done' | 'partial'
   distress_before: number | null
   distress_after: number | null
   note: string
 }
-export interface NonCompletionPayload { reason: NonCompletionReason; note: string }
+export interface NonCompletionPayload extends DiscussFlag { reason: NonCompletionReason; note: string }
 
 export type ReportInput =
   | { kind: 'thought'; payload: ThoughtPayload }
