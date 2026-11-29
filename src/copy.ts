@@ -19,6 +19,13 @@ export const copy = {
   emptyTasks: 'עוד אין כאן משימות. אחרי שהמטפל יגדיר משימה, היא תופיע כאן.',
   emptyWeek: 'בשבוע הזה עוד אין דיווחים.',
   noReportsOnTask: 'עוד אין דיווחים על המשימה בשבוע הזה',
+  appName: 'יומי',
+  skipToContent: 'דילוג לתוכן הראשי',
+  newWindow: '(נפתח בחלון חדש)',
+  a11yMenu: 'נגישות',
+  a11yMenuTitle: 'הגדרות תצוגה',
+  a11yBrowserHint: 'ההגדרות נשמרות במכשיר הזה בלבד. אפשר גם להגדיל טקסט בהגדרות הדפדפן או הטלפון.',
+  a11yStatementTitle: 'הצהרת נגישות',
 } as const
 
 export const taskTypeLabel: Record<TaskType, string> = { behavioral: 'משימה התנהגותית', thought: 'משימה מחשבתית' }

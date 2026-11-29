@@ -6,6 +6,10 @@ import { PatientLayout, TherapistLayout } from './Layouts'
 import { Helplines } from './patient/Helplines'
 import { Join, MyTasks, NonCompletionScreen, ReportScreen, RequirePatient, Transparency } from './patient/screens'
 import { AddPatient, AssignTask, FullReport, Login, PatientWeek, Patients, RequireTherapist } from './therapist/screens'
+import { AccessibilityStatement } from './AccessibilityStatement'
+import { applyPrefs, loadPrefs } from './ui/a11y'
+
+applyPrefs(loadPrefs()) // before the first paint, so text size / contrast don't flash
 
 // The role comes from how you enter (PRD assumption 1): patients at /, therapists at /therapist. No role picker.
 const router = createBrowserRouter([
@@ -15,6 +19,7 @@ const router = createBrowserRouter([
       { path: '/join', element: <Join /> },
       { path: '/help', element: <Helplines /> },
       { path: '/about', element: <Transparency /> },
+      { path: '/accessibility', element: <AccessibilityStatement /> },
       {
         element: <RequirePatient />,
         children: [
@@ -30,6 +35,7 @@ const router = createBrowserRouter([
     element: <TherapistLayout />,
     children: [
       { path: 'login', element: <Login /> },
+      { path: 'accessibility', element: <AccessibilityStatement /> },
       {
         element: <RequireTherapist />,
         children: [
