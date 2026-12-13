@@ -187,6 +187,13 @@ export const local = {
     return clone(row)
   },
 
+  // Email + one-time code exist only on Neon; locally the join code alone signs the patient in.
+  async init() {},
+  async patientSendCode(_email: string) { throw new ApiError('not_allowed') },
+  async patientVerifyCode(_email: string, _otp: string): Promise<{ joined: boolean }> { throw new ApiError('not_allowed') },
+  isPatientSignedIn: () => true,
+  async patientLogout() { session.patientId = null },
+
   // ── demo shortcuts (local mode only) ──
   demoEnterAsPatient() { session.patientId = db.patients[0].id },
   demoPatientLogout() { session.patientId = null },
