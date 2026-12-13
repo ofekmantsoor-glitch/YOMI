@@ -104,7 +104,7 @@ export const local = {
     return clone(t)
   },
   currentTherapist: () => clone(db.therapists.find(x => x.id === session.therapistId) ?? null),
-  therapistLogout() { session.therapistId = null },
+  async therapistLogout() { session.therapistId = null },
 
   async listPatients() {
     await wait(150)

@@ -64,6 +64,12 @@ export function createNeonApi(url: string) {
     session.patient = p ?? null
   }
 
+  /** Ends any current session first, so a new sign-in never inherits the previous user's cached session. */
+  async function signOutQuietly() {
+    session.therapist = null; session.patient = null; session.signedIn = false
+    try { await client.auth.signOut() } catch { /* already signed out */ }
+  }
+
   const reportsOf = async (patientId: string) =>
     (await run(client.from('report').select(REPORT_COLS).eq('patient_id', patientId).order('event_at')) as ReportRow[]).map(toReport)
 
@@ -73,14 +79,15 @@ export function createNeonApi(url: string) {
 
     // ── therapist ──
     async therapistLogin(email: string, password: string) {
+      await signOutQuietly()
       try { await authCall(client.auth.signIn.email({ email: email.trim().toLowerCase(), password }) as Promise<AuthResult>) }
       catch { throw new ApiError('bad_login') }
       await loadRole()
-      if (!session.therapist) { await client.auth.signOut(); throw new ApiError('bad_login') } // a patient account, or no therapist row
+      if (!session.therapist) { await signOutQuietly(); throw new ApiError('bad_login') } // a patient account, or no therapist row
       return session.therapist
     },
     currentTherapist: () => session.therapist,
-    therapistLogout() { session.therapist = null; void client.auth.signOut() },
+    therapistLogout: signOutQuietly,
 
     async listPatients() {
       const [patients, invites, reports] = await Promise.all([
@@ -131,10 +138,11 @@ export function createNeonApi(url: string) {
     },
     /** Returns whether this account is already linked to a patient (then the join code step is skipped). */
     async patientVerifyCode(email: string, code: string) {
+      await signOutQuietly()
       try { await authCall(otp.signIn.emailOtp({ email: email.trim().toLowerCase(), otp: code.replace(/\D/g, '') })) }
       catch { throw new ApiError('bad_otp') }
       await loadRole()
-      if (session.therapist) { session.therapist = null; await client.auth.signOut(); throw new ApiError('not_allowed') }
+      if (session.therapist) { await signOutQuietly(); throw new ApiError('not_allowed') }
       return { joined: Boolean(session.patient) }
     },
     isPatientSignedIn: () => session.signedIn && !session.therapist,
@@ -161,7 +169,7 @@ export function createNeonApi(url: string) {
       })) as Omit<ReportRow, 'report_version'>
       return { ...r, patient_id: row.patient_id, created_at: row.created_at } as Report
     },
-    async patientLogout() { session.patient = null; session.signedIn = false; await client.auth.signOut() },
+    patientLogout: signOutQuietly,
 
     // Local-demo shortcuts do nothing here (the demo tools are hidden outside local mode).
     demoEnterAsPatient() {},

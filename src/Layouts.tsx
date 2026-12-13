@@ -55,7 +55,7 @@ export function TherapistLayout() {
             <AccessibilityMenu statementPath="/therapist/accessibility" />
             {t && <>
               <span className="text-muted hidden sm:inline">{t.display_name}</span>
-              <button onClick={() => { api.therapistLogout(); navigate('/therapist/login') }}
+              <button onClick={async () => { await api.therapistLogout(); navigate('/therapist/login') }}
                 className="inline-flex items-center gap-1.5 rounded-full min-h-11 px-3 font-medium text-primary">
                 <LogOut aria-hidden size={18} />יציאה
               </button>
