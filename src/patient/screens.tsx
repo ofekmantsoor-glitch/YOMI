@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, Outlet, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowRight } from 'lucide-react'
-import { api, type BehavioralPayload, type ReportInput, type Task } from '../data/api'
+import { api, isLocalMode, type BehavioralPayload, type ReportInput, type Task } from '../data/api'
 import { copy, taskTypeLabel } from '../copy'
 import { EMOTIONS, MAX_EMOTIONS, NON_COMPLETION_REASONS, OTHER_EMOTION, type NonCompletionReason } from '../domain/assumptions'
 import { doneCount, isNew, localDate, therapeuticWeek, weeklyTarget } from '../domain/week'
@@ -15,7 +15,57 @@ export function RequirePatient() {
 }
 
 // ── P-01 ──
+// Local demo: the join code alone. Neon: email → one-time code → (first time only) the join code from the therapist.
 export function Join() {
+  if (api.currentPatient()) return <Navigate to="/" replace />
+  if (!isLocalMode && !api.isPatientSignedIn()) return <EmailSignIn />
+  return <JoinCode />
+}
+
+function EmailSignIn() {
+  const navigate = useNavigate()
+  const [step, setStep] = useState<'email' | 'otp'>('email')
+  const [email, setEmail] = useState('')
+  const [otp, setOtp] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const sendCode = async (e?: FormEvent) => {
+    e?.preventDefault(); setBusy(true); setError(null)
+    try { await api.patientSendCode(email); setStep('otp'); setOtp('') } catch (err) { setError(messageFor(err)) } finally { setBusy(false) }
+  }
+  const verify = async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true); setError(null)
+    try {
+      const { joined } = await api.patientVerifyCode(email, otp)
+      navigate(joined ? '/' : '/join', { replace: true })
+    } catch (err) { setError(messageFor(err)) } finally { setBusy(false) }
+  }
+  if (step === 'email') return (
+    <Page title="כניסה" lead="נשלח אליך קוד חד-פעמי באימייל. אין צורך בסיסמה.">
+      <form onSubmit={sendCode} className="glass rounded-lg p-5 space-y-4">
+        <TextField label="אימייל" type="email" autoComplete="email" dir="ltr" value={email} onChange={setEmail} required />
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <Button disabled={busy || !email.trim()} className="w-full">{busy ? 'שולח…' : 'שליחת קוד'}</Button>
+      </form>
+    </Page>
+  )
+  return (
+    <Page title="הקוד מהאימייל" lead={<>שלחנו קוד בן 6 ספרות אל <bdi dir="ltr">{email.trim()}</bdi>. הקוד בתוקף לזמן קצר.</>}>
+      <form onSubmit={verify} className="glass rounded-lg p-5 space-y-4">
+        <TextField label="קוד מהאימייל" dir="ltr" inputMode="numeric" autoComplete="one-time-code" spellCheck={false}
+          value={otp} onChange={setOtp} className="w-full rounded-md border border-outline-variant bg-white/80 px-4 py-3 text-2xl tracking-widest text-center" />
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <Button disabled={busy || otp.replace(/\D/g, '').length < 6} className="w-full">{busy ? 'בודק…' : 'כניסה'}</Button>
+      </form>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button variant="quiet" type="button" disabled={busy} onClick={() => sendCode()}>שליחת קוד חדש</Button>
+        <Button variant="quiet" type="button" disabled={busy} onClick={() => { setStep('email'); setError(null) }}>שינוי אימייל</Button>
+      </div>
+    </Page>
+  )
+}
+
+function JoinCode() {
   const navigate = useNavigate()
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -25,7 +75,8 @@ export function Join() {
     try { await api.redeemInvite(code); navigate('/about?first=1') } catch (err) { setError(messageFor(err)) } finally { setBusy(false) }
   }
   return (
-    <Page title="הצטרפות" lead="המטפל מסר לך קוד הצטרפות בפגישה. אין צורך בשם, אימייל או סיסמה.">
+    <Page title="הצטרפות" lead={isLocalMode ? 'המטפל מסר לך קוד הצטרפות בפגישה. אין צורך בשם, אימייל או סיסמה.'
+      : 'המטפל מסר לך קוד הצטרפות בפגישה. צריך להזין אותו רק בפעם הראשונה.'}>
       <form onSubmit={submit} className="glass rounded-lg p-5 space-y-4">
         <TextField label="קוד הצטרפות" dir="ltr" autoCapitalize="characters" autoComplete="one-time-code" spellCheck={false}
           placeholder="XXXX-XXXX" value={code} onChange={setCode} className="w-full rounded-md border border-outline-variant bg-white/80 px-4 py-3 text-2xl tracking-widest text-center" />

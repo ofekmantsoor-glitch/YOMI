@@ -63,7 +63,7 @@ export interface Invite { code: string; expires_at: string }
 
 /** Error codes match the RAISE messages in supabase/migrations/001_schema.sql. */
 export type ApiErrorCode =
-  | 'not_allowed' | 'not_found' | 'bad_login'
+  | 'not_allowed' | 'not_found' | 'bad_login' | 'bad_otp'
   | 'invalid_code' | 'code_used' | 'code_expired' | 'already_joined'
   | 'invalid_report' | 'event_in_future' | 'task_ended' | 'network'
 
