@@ -29,11 +29,11 @@ export function LinkButton({ to, variant = 'primary', className, children }: { t
 export const Card = ({ className, children }: { className?: string; children: ReactNode }) =>
   <div className={cx('glass rounded-lg p-5', className)}>{children}</div>
 
-export function Page({ title, lead, children, wide }: { title: string; lead?: ReactNode; children: ReactNode; wide?: boolean }) {
+export function Page({ title, lead, children, wide, smallTitle }: { title: string; lead?: ReactNode; children: ReactNode; wide?: boolean; smallTitle?: boolean }) {
   usePageTitle(title)
   return (
     <main className={cx('mx-auto px-5 py-6', wide ? 'max-w-6xl' : 'max-w-xl')}>
-      <h1 className="text-[1.75rem] leading-tight font-semibold mb-2">{title}</h1>
+      <h1 className={cx(smallTitle ? 'text-2xl' : 'text-[1.75rem]', 'leading-tight font-semibold mb-2')}>{title}</h1>
       {lead && <p className="text-muted mb-6">{lead}</p>}
       {children}
     </main>
