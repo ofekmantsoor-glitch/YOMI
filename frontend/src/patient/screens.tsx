@@ -41,7 +41,7 @@ function EmailSignIn() {
     } catch (err) { setError(messageFor(err)) } finally { setBusy(false) }
   }
   if (step === 'email') return (
-    <Page title="כניסה" lead="נשלח אליך קוד חד-פעמי באימייל. אין צורך בסיסמה.">
+    <Page title="כניסה" smallTitle lead="נשלח אליך קוד חד-פעמי באימייל. אין צורך בסיסמה.">
       <form onSubmit={sendCode} className="glass rounded-lg p-5 space-y-4">
         <TextField label="אימייל" type="email" autoComplete="email" dir="ltr" value={email} onChange={setEmail} required />
         {error && <ErrorNote>{error}</ErrorNote>}
