@@ -104,7 +104,7 @@ export const local = {
     return clone(t)
   },
   currentTherapist: () => clone(db.therapists.find(x => x.id === session.therapistId) ?? null),
-  therapistLogout() { session.therapistId = null },
+  async therapistLogout() { session.therapistId = null },
 
   async listPatients() {
     await wait(150)
@@ -186,6 +186,13 @@ export const local = {
     db.reports.push(row)
     return clone(row)
   },
+
+  // Email + one-time code exist only on Neon; locally the join code alone signs the patient in.
+  async init() {},
+  async patientSendCode(_email: string) { throw new ApiError('not_allowed') },
+  async patientVerifyCode(_email: string, _otp: string): Promise<{ joined: boolean }> { throw new ApiError('not_allowed') },
+  isPatientSignedIn: () => true,
+  async patientLogout() { session.patientId = null },
 
   // ── demo shortcuts (local mode only) ──
   demoEnterAsPatient() { session.patientId = db.patients[0].id },
