@@ -1,0 +1,21 @@
+{
+  "name": "yomi-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --env-file-if-exists=.env.local --watch server.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.17",
+    "vitest": "5.1.2"
+  }
+}

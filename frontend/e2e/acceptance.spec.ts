@@ -193,6 +193,28 @@ test('save failure keeps the content and offers retry; confirmation only after s
   await expect(page.getByText(SAVED)).toBeVisible()
 })
 
+test('patient can mark a report "חשוב לי לדבר על זה בפגישה" (proposal)', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await page.goto('/join')
+  await devLink(page, 'כניסה כמטופל/ת ד׳')
+  await page.getByRole('link', { name: 'לא ביצעתי: לעלות במעלית קומה אחת' }).click()
+  const flag = page.getByLabel('חשוב לי לדבר על זה בפגישה')
+  const note = page.getByLabel('מה חשוב לך להעלות? (רשות)')
+  await expect(flag).not.toBeChecked()
+  await expect(note).toHaveCount(0) // optional line appears only after marking
+  await page.getByText('היה קשה מדי ונמנעתי').click()
+  await page.getByText('חשוב לי לדבר על זה בפגישה').click()
+  await expect(flag).toBeChecked()
+  await expect(page.getByText('המטפל יראה את הסימון כשיעבור על השבוע לקראת הפגישה.')).toBeVisible()
+  await note.fill('למה דווקא במעלית בעבודה')
+  await checkPage(page)
+  await page.getByText('חשוב לי לדבר על זה בפגישה').click() // unmark hides the line again
+  await expect(note).toHaveCount(0)
+  await page.getByText('חשוב לי לדבר על זה בפגישה').click()
+  await page.getByRole('button', { name: 'שמירת הדיווח' }).click()
+  await expect(page.getByText(SAVED)).toBeVisible()
+})
+
 test('leaving a form with content asks first', async ({ page }) => {
   await page.setViewportSize(PHONE)
   await page.goto('/join')
