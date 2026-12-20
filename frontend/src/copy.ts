@@ -39,6 +39,7 @@ export const errorText: Partial<Record<ApiErrorCode, string>> = {
   code_used: 'הקוד הזה כבר שימש להצטרפות. אפשר לבקש קוד חדש מהמטפל.',
   code_expired: 'תוקף הקוד הסתיים. אפשר לבקש קוד חדש מהמטפל.',
   bad_login: 'האימייל או הסיסמה לא נכונים.',
+  bad_otp: 'הקוד לא מתאים או שתוקפו הסתיים. אפשר לבקש קוד חדש.',
   not_found: 'לא מצאנו את מה שחיפשת.',
   event_in_future: 'אי אפשר לבחור מועד עתידי.',
 }
