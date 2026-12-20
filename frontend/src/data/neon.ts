@@ -1,5 +1,5 @@
 // Neon backend: Neon Auth for sign-in, Neon Data API for data. Same shape and same rules as local.ts;
-// the rules themselves are enforced by RLS and the functions in neon/migrations/001_schema.sql.
+// the rules themselves are enforced by RLS and the functions in backend/neon/migrations/001_schema.sql.
 // Therapists sign in with email + password, patients with email + one-time code (spec, open decision 1).
 // No clinical content is cached in browser storage: only the SDK's auth session is kept.
 import { createClient } from '@neon/neon-js'

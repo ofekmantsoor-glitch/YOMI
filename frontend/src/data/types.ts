@@ -68,7 +68,7 @@ export interface NewTask {
 
 export interface Invite { code: string; expires_at: string }
 
-/** Error codes match the RAISE messages in supabase/migrations/001_schema.sql. */
+/** Error codes match the RAISE messages in backend/supabase/migrations/001_schema.sql and backend/neon/migrations/001_schema.sql. */
 export type ApiErrorCode =
   | 'not_allowed' | 'not_found' | 'bad_login' | 'bad_otp'
   | 'invalid_code' | 'code_used' | 'code_expired' | 'already_joined'

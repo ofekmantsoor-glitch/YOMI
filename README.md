@@ -23,27 +23,50 @@
 ## הרצה מקומית
 
 צריך Node 22 ומעלה. **את המאגר משכפלים מחוץ ל-Google Drive**, כי Drive משבש את git ואת `node_modules`.
+המאגר מחולק לשתי תיקיות, וכל אחת מותקנת ומורצת בנפרד.
+
+**האתר (`frontend/`):**
 
 ```bash
+cd frontend
 npm install
-cp .env.example .env.local   # למלא את הפרטים מ-Supabase → Project Settings → API
+cp .env.example .env.local   # VITE_NEON_URL: כתובת ענף dev ב-Neon. בלי זה האתר רץ על נתוני הדגמה בזיכרון
 npm run dev                  # http://localhost:5173, וגם מהטלפון באותה רשת
-npm test                     # לוגיקת השבוע ובדיקות ההרשאות על עותק מקומי של מסד הנתונים
+npm test                     # לוגיקת השבוע
 npm run e2e                  # תרחיש הקבלה וכללי המוצר בדפדפן (פעם ראשונה: npx playwright install chromium)
 ```
 
-**מצב הדגמה מקומי (כרגע ברירת המחדל):** האפליקציה רצה בלי שרת, עם נתוני הדגמה בדויים שנשמרים רק בזיכרון ונמחקים ברענון הדף.
+**השרת (`backend/`):** כרגע רק בדיקות תקינות (`/health`, `/health/db`). סכימת מסד הנתונים נמצאת כאן, ב-`backend/neon/migrations/`.
+
+```bash
+cd backend
+npm install
+npm test                     # בדיקות ההרשאות (RLS) על עותק מקומי של מסד הנתונים
+npm run dev                  # http://localhost:3001/health
+```
+
+**מצב הדגמה מקומי (בלי `VITE_NEON_URL`):** האפליקציה רצה בלי שרת, עם נתוני הדגמה בדויים שנשמרים רק בזיכרון ונמחקים ברענון הדף.
 - מטפל: `/therapist`. נכנסים עם `therapist1@yomi.test` או `therapist2@yomi.test`, סיסמה `demo1234`.
 - מטופל: `/`. מצטרפים עם קוד שהמטפל יוצר.
 - בתחתית כל מסך יש "כלי הדגמה": מעבר בין התפקידים, כניסה ישירה כמטופל הדגמה, והדמיה של כשל בשמירה.
 
-הקמת Supabase חד-פעמית: להריץ את `supabase/migrations/001_schema.sql` ב-SQL Editor, ולהפעיל את Authentication → Anonymous sign-ins.
-אחר כך מריצים `npm run demo:reset`. הפקודה מוחקת את כל הנתונים וטוענת נתוני הדגמה בדויים, ולכן צריך `SUPABASE_SERVICE_ROLE_KEY` ו-`DEMO_PASSWORD` ב-`.env.local`.
+## ענן (Railway)
+
+בפרויקט `yomi` ב-Railway יש שתי סביבות, ובכל אחת שני שירותים: `frontend` ו-`backend`.
+
+| סביבה ב-Railway | ענף ב-GitHub | ענף ב-Neon |
+|---|---|---|
+| production | `main` | production |
+| dev | `dev` | dev |
+
+כל דחיפה לענף מעלה גרסה חדשה לסביבה שלו. כל שירות נבנה רק מהתיקייה שלו.
 
 ## מבנה המאגר
 
 | קובץ | מה יש בו |
 |---|---|
+| [frontend/](frontend/) | האתר: React, Vite, Tailwind |
+| [backend/](backend/) | השרת וסכימת מסד הנתונים (Neon) |
 | [docs/prd.md](docs/prd.md) | ה-PRD לבניית ה-MVP (22.11.2026) |
 | [docs/spec.md](docs/spec.md) | מסמך האפיון המלא. **מקור האמת** של הפרויקט |
 | [CLAUDE.md](CLAUDE.md) | תקציר האפיון וכללי עבודה עבור Claude Code |
