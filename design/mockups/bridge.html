@@ -169,6 +169,9 @@
               </div></div>
             <div class="section glass"><div class="slider"><div class="row"><label for="rd">מצוקה לפני (רשות)</label><output for="rd">60</output></div>
               <input id="rd" type="range" min="0" max="100" value="60"><div class="ends"><span>ללא עוצמה</span><span>עוצמה מרבית</span></div></div></div>
+            <div class="section glass"><p class="q">מתי זה היה?</p>
+              <div class="choices" data-choices><button class="choice" aria-pressed="true"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>עכשיו</button><button class="choice" aria-pressed="false"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>מועד מוקדם יותר</button></div></div>
+            <div class="section glass"><label class="toggle"><span class="txt"><b>חשוב לי לדבר על זה בפגישה</b><span>המטפל יראה את הסימון כשיעבור על השבוע לקראת הפגישה.</span></span><span class="state" aria-hidden="true">כבוי</span><input type="checkbox" role="switch" class="switch" data-switch></label></div>
           </div>
           <div class="savebar glass"><button class="btn lit" data-save>שמירת הדיווח</button></div>
         </section>
@@ -315,6 +318,7 @@
   })
   rep.querySelectorAll('[data-choices]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('.choice'); if (b) g.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-pressed', x === b)) }))
   const rr = rep.querySelector('input[type=range]'); const ro = rep.querySelector('output')
+  rep.querySelectorAll('[data-switch]').forEach(x => x.addEventListener('change', () => x.closest('.toggle').querySelector('.state').textContent = x.checked ? 'פועל' : 'כבוי'))
   const paint = () => { rr.style.setProperty('--v', rr.value + '%'); ro.textContent = rr.value }; paint(); rr.addEventListener('input', paint)
 
   // time of day: the sun crosses the sky above the bridge, sets, and the app follows it into the night

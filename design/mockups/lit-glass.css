@@ -49,9 +49,9 @@
   /* living light behind the glass: three slow blooms in YOMI's own tints */
   .aurora { position: absolute; inset: -20%; z-index: -1; pointer-events: none }
   .aurora i { position: absolute; border-radius: 50%; filter: blur(40px); opacity: .9 }
-  .aurora i:nth-child(1) { width: 340px; height: 340px; background: #cfe0f5; top: 2%; right: 8%; animation: drift1 26s ease-in-out infinite alternate }
-  .aurora i:nth-child(2) { width: 300px; height: 300px; background: var(--lilac); top: 34%; left: 2%; animation: drift2 32s ease-in-out infinite alternate }
-  .aurora i:nth-child(3) { width: 280px; height: 260px; background: #fde3d6; bottom: 6%; right: 18%; animation: drift3 29s ease-in-out infinite alternate }
+  .aurora i:nth-child(1) { width: 340px; height: 340px; background: #cfe0f5; top: 2%; inset-inline-end: 8%; animation: drift1 26s ease-in-out infinite alternate }
+  .aurora i:nth-child(2) { width: 300px; height: 300px; background: var(--lilac); top: 34%; inset-inline-start: 2%; animation: drift2 32s ease-in-out infinite alternate }
+  .aurora i:nth-child(3) { width: 280px; height: 260px; background: #fde3d6; bottom: 6%; inset-inline-end: 18%; animation: drift3 29s ease-in-out infinite alternate }
   @keyframes drift1 { to { transform: translate(-40px, 50px) scale(1.08) } }
   @keyframes drift2 { to { transform: translate(50px, -30px) scale(1.12) } }
   @keyframes drift3 { to { transform: translate(-30px, -40px) scale(.94) } }
@@ -65,7 +65,7 @@
 
   /* top bar */
   .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 6px 6px 8px; margin-bottom: 18px }
-  .wordmark { font-weight: 700; font-size: 1.15rem; padding-inline: 10px 4px; margin-inline-end: auto; letter-spacing: .2px }
+  .wordmark { font-weight: 700; font-size: 1.15rem; padding-inline: 10px 4px; margin-inline-end: auto; letter-spacing: 0 }
   .iconbtn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--primary); background: rgb(255 255 255 / .55); box-shadow: 0 0 0 1px var(--glass-line) inset; transition: background-color .2s }
   .iconbtn:hover { background: #fff }
   .help, .back { text-decoration: none }
@@ -135,8 +135,8 @@
   .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
   .choice { position: relative; overflow: hidden; isolation: isolate; display: grid; justify-items: center; gap: 6px; padding: 16px 8px; border-radius: 22px; font-weight: 500;
     background: rgb(255 255 255 / .6); box-shadow: 0 0 0 1px rgb(65 93 135 / .18) inset; transition: box-shadow .25s var(--ease-out), background-color .25s }
-  .choice .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 2px var(--outline) inset; color: transparent; transition: all .25s var(--ease-spring) }
-  .choice[aria-pressed=true] { background: #fff; box-shadow: 0 0 0 2px var(--primary) inset, 0 0 0 5px var(--halo), 0 12px 22px -12px rgb(65 93 135 / .8) }
+  .choice .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 2px var(--outline) inset; color: transparent; transition: transform .25s var(--ease-spring) }
+  .choice[aria-pressed=true] { background: #fff, background-color .25s, box-shadow .25s, color .25s; box-shadow: 0 0 0 2px var(--primary) inset, 0 0 0 5px var(--halo), 0 12px 22px -12px rgb(65 93 135 / .8) }
   .choice[aria-pressed=true] .mark { background: var(--primary); box-shadow: none; color: #fff; transform: scale(1.08) }
 
   .slider { margin-top: 4px }
@@ -166,9 +166,9 @@
   .toggle { display: flex; align-items: center; gap: 12px; min-height: 56px; cursor: pointer }
   .toggle .txt { flex: 1 } .toggle .txt b { display: block; font-weight: 500 } .toggle .txt span { font-size: .85rem; color: var(--muted) }
   .switch { appearance: none; position: relative; flex: none; width: 54px; height: 32px; border-radius: 999px; cursor: pointer; background: #e6e8ee; box-shadow: 0 0 0 2px var(--outline) inset; transition: background-color .2s, box-shadow .2s }
-  .switch::before { content: ""; position: absolute; top: 4px; inset-inline-start: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgb(30 37 56 / .35); transition: inset-inline-start .3s var(--ease-spring) }
+  .switch::before { content: ""; position: absolute; top: 4px; inset-inline-start: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgb(30 37 56 / .35); transition: transform .3s var(--ease-spring) }
   .switch:checked { background: var(--primary); box-shadow: 0 0 0 4px var(--halo) }
-  .switch:checked::before { inset-inline-start: 26px }
+  .switch:checked::before { transform: translateX(-22px) }
   .state { font-size: .8rem; color: var(--muted); min-width: 3ch }
 
   .savebar { position: absolute; z-index: 6; inset-inline: 12px; bottom: 14px; border-radius: 999px; padding: 8px; background: var(--glass-strong) }
