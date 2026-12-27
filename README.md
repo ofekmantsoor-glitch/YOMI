@@ -69,6 +69,7 @@ npm run dev                  # http://localhost:3001/health
 | [backend/](backend/) | השרת וסכימת מסד הנתונים (Neon) |
 | [docs/prd.md](docs/prd.md) | ה-PRD לבניית ה-MVP (22.11.2026) |
 | [docs/spec.md](docs/spec.md) | מסמך האפיון המלא. **מקור האמת** של הפרויקט |
+| [docs/agents.md](docs/agents.md) | סוכני ה-AI של הצוות ב-OpenBot: תפקידים, הנחיות, בדיקות ולקחים |
 | [CLAUDE.md](CLAUDE.md) | תקציר האפיון וכללי עבודה עבור Claude Code |
 | [.claude/](.claude/) | הגדרות Claude Code לפרויקט |
 
