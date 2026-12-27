@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומי · השוואת גופנים</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=Heebo:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@500;700&family=Secular+One&family=Noto+Sans+Hebrew:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="lit-glass.css">
+<style>
+  .grid { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px }
+  .opt { position: relative; isolation: isolate; overflow: hidden; border-radius: 30px; padding: 22px; background: var(--canvas); box-shadow: 0 30px 60px -30px rgb(30 37 56 / .4) }
+  .opt .aurora { inset: -30% }
+  .name { font-family: system-ui, sans-serif; font-size: .85rem; color: var(--muted); margin-bottom: 14px; position: relative }
+  .name b { color: var(--ink); font-size: 1rem }
+  .day { font-size: 2.6rem; font-weight: 700; line-height: 1.05 }
+  .sub { color: var(--muted); margin: 6px 0 16px }
+  .opt .card { margin: 0 }
+  .opt .card h3 { font-size: 1.45rem }
+  .opt .actions { margin-top: 14px }
+  /* the pairings: heading face / body face */
+  .f1 .day, .f1 h3 { font-family: "Noto Sans Hebrew" } .f1, .f1 .btn { font-family: "Noto Sans Hebrew" }
+  .f2 .day, .f2 h3 { font-family: "IBM Plex Sans Hebrew" } .f2, .f2 .btn { font-family: "IBM Plex Sans Hebrew" }
+  .f3 .day, .f3 h3 { font-family: "Heebo" } .f3, .f3 .btn { font-family: "Heebo" }
+  .f4 .day, .f4 h3 { font-family: "Frank Ruhl Libre"; font-weight: 700 } .f4, .f4 .btn { font-family: "IBM Plex Sans Hebrew" }
+  .f5 .day, .f5 h3 { font-family: "Secular One"; font-weight: 400 } .f5, .f5 .btn { font-family: "Heebo" }
+  .f6 .day, .f6 h3 { font-family: "Rubik" } .f6, .f6 .btn { font-family: "Rubik" }
+</style>
+</head>
+<body>
+  <header class="page-head">
+    <h1>השוואת גופנים</h1>
+    <p>אותו קטע ממסך הבית, בשישה גופנים. הצבעים והעיצוב זהים, רק הגופן משתנה.</p>
+  </header>
+  <main class="grid" id="grid"></main>
+<template id="t">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="name"></p>
+  <p class="day">יום רביעי</p>
+  <p class="sub">23 בדצמבר. הפגישה הבאה מחר.</p>
+  <article class="card glass new">
+    <div class="card-top"><span class="orb b" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20h4v-5h4v-5h4V5h4"/></svg></span><span class="kind">משימה התנהגותית</span><span class="newtag">חדש</span></div>
+    <h3>לעלות במעלית קומה אחת</h3>
+    <p class="instr">לעלות במעלית קומה אחת ולהישאר בה עד שהדלת נפתחת.</p>
+    <div class="meta"><span>3 פעמים בשבוע</span><span class="count">1 מתוך 3 השבוע</span></div>
+    <div class="actions"><button class="btn lit">דיווח</button><button class="btn soft">לא ביצעתי</button></div>
+  </article>
+</template>
+<script>
+  const opts = [
+    ['f1', 'א. Noto Sans Hebrew', 'הנוכחי. נקי וניטרלי'],
+    ['f2', 'ב. IBM Plex Sans Hebrew', 'מודרני וחד, עם אופי'],
+    ['f3', 'ג. Heebo', 'נקי ומאוזן, בסגנון אפליקציות'],
+    ['f4', 'ד. Frank Ruhl Libre + IBM Plex', 'כותרות עם סריפים, אלגנטי ואנושי'],
+    ['f5', 'ה. Secular One + Heebo', 'כותרות עבות עם נוכחות'],
+    ['f6', 'ו. Rubik', 'הגופן המקורי של יומי'],
+  ]
+  const g = document.getElementById('grid'), t = document.getElementById('t')
+  for (const [cls, name, note] of opts) {
+    const s = document.createElement('section'); s.className = 'opt ' + cls
+    s.append(t.content.cloneNode(true))
+    s.querySelector('.name').innerHTML = `<b>${name}</b><br>${note}`
+    g.append(s)
+  }
+</script>
+</body>
+</html>

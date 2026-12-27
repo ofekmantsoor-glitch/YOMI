@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומי · שלב 1: שלושה כיווני עיצוב</title>
+<style>
+  @font-face { font-family: Rubik; font-weight: 400; src: url(fonts/rubik-hebrew-400-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: Rubik; font-weight: 500; src: url(fonts/rubik-hebrew-500-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: Rubik; font-weight: 600; src: url(fonts/rubik-hebrew-600-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: Rubik; font-weight: 700; src: url(fonts/rubik-hebrew-700-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: Rubik; font-weight: 400; src: url(fonts/rubik-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+  @font-face { font-family: Rubik; font-weight: 500; src: url(fonts/rubik-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+  @font-face { font-family: Rubik; font-weight: 600; src: url(fonts/rubik-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+  @font-face { font-family: Rubik; font-weight: 700; src: url(fonts/rubik-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+
+  /* YOMI's own tokens, unchanged (frontend/src/index.css) */
+  :root {
+    --canvas: #f6f9fc; --ink: #1e2538; --muted: #525c72; --outline: #74777f; --outline-variant: #c4c6cf;
+    --primary: #415d87; --primary-container: #5a75a1; --primary-fixed: #d5e3ff; --on-primary-fixed: #001b3c;
+    --secondary: #61549b; --secondary-fixed: #e6deff; --on-secondary-container: #4d4186;
+    --tertiary: #874d2a; --tertiary-fixed: #ffdbca;
+    --icy: #e8f2f8; --lilac: #e2dcf7; --apricot: #fdf0ea;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html, body { overflow-x: clip }
+  body {
+    font-family: Rubik, system-ui, sans-serif; color: var(--ink); line-height: 1.55; min-height: 100dvh;
+    background:
+      radial-gradient(60rem 40rem at 100% 0%, var(--icy), transparent 60%),
+      radial-gradient(50rem 40rem at 0% 30%, var(--lilac), transparent 60%),
+      radial-gradient(40rem 30rem at 50% 100%, var(--apricot), transparent 60%),
+      var(--canvas);
+    background-attachment: fixed;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px }
+
+  .intro { max-width: 1180px; margin: 0 auto; padding: 40px 24px 8px }
+  .intro h1 { font-size: 2rem; font-weight: 600; line-height: 1.2 }
+  .intro p { color: var(--muted); max-width: 62ch; margin-top: 8px }
+  .keep { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px }
+  .keep span { background: rgb(255 255 255 / .7); border: 1px solid rgb(65 93 135 / .15); border-radius: 999px; padding: 4px 14px; font-size: .9rem; color: var(--primary) }
+  .swatches { display: flex; gap: 6px; margin-top: 12px; align-items: center; color: var(--muted); font-size: .9rem }
+  .swatches i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgb(30 37 56 / .12); display: inline-block }
+
+  .grid { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; align-items: start }
+  .dir h2 { font-size: 1.35rem; font-weight: 600 }
+  .dir .what { color: var(--muted); font-size: .95rem; margin: 4px 0 14px; min-height: 4.6em }
+  .phone { width: 100%; max-width: 360px; margin-inline: auto; border-radius: 40px; padding: 10px; background: #1e2538; box-shadow: 0 30px 60px -20px rgb(30 37 56 / .35) }
+  .screen { border-radius: 32px; overflow: hidden; background: var(--canvas); position: relative; padding: 22px 16px 20px; min-height: 700px;
+    background: radial-gradient(30rem 20rem at 100% 0%, var(--icy), transparent 60%), radial-gradient(25rem 20rem at 0% 40%, var(--lilac), transparent 60%), radial-gradient(20rem 15rem at 50% 100%, var(--apricot), transparent 60%), var(--canvas) }
+  .topbar { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; color: var(--primary); margin-bottom: 14px }
+  .topbar b { font-weight: 600; font-size: 1.05rem; color: var(--ink) }
+  .h { font-size: 1.5rem; font-weight: 600; margin-bottom: 12px }
+  .label { font-weight: 500; font-size: .95rem; margin: 18px 0 8px }
+  .sub { font-size: .85rem; color: var(--muted) }
+  .tag { display: inline-block; font-size: .78rem; font-weight: 500; border-radius: 999px; padding: 2px 10px }
+  .tag.b { background: var(--tertiary-fixed); color: var(--tertiary) }
+  .tag.t { background: var(--secondary-fixed); color: var(--on-secondary-container) }
+  .tag.new { background: var(--primary-fixed); color: var(--on-primary-fixed) }
+  .card-title { font-weight: 600; font-size: 1.05rem; margin: 6px 0 2px }
+  .num { font-variant-numeric: tabular-nums }
+
+  /* ───────── A. חימר רך (Soft Clay) ───────── */
+  .A .card { background: #fbfcfe; border-radius: 26px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 1px 0 rgb(255 255 255) inset, 0 -2px 6px rgb(65 93 135 / .06) inset, 0 14px 28px -12px rgb(65 93 135 / .28), 0 2px 6px rgb(65 93 135 / .08) }
+  .A .btn { min-height: 48px; padding: 0 22px; border-radius: 18px; font-weight: 500; transition: transform .18s var(--ease-spring), box-shadow .18s var(--ease-out) }
+  .A .btn.p { background: var(--primary); color: #fff;
+    box-shadow: 0 1px 0 rgb(255 255 255 / .35) inset, 0 -3px 0 rgb(0 27 60 / .35) inset, 0 10px 20px -8px rgb(65 93 135 / .7) }
+  .A .btn.s { background: #eef3fa; color: var(--primary);
+    box-shadow: 0 1px 0 #fff inset, 0 -3px 0 rgb(65 93 135 / .14) inset, 0 6px 14px -8px rgb(65 93 135 / .4) }
+  .A .btn:active { transform: translateY(2px) scale(.985); box-shadow: 0 2px 6px rgb(0 27 60 / .25) inset, 0 2px 4px -2px rgb(65 93 135 / .4) }
+  .A .row { display: flex; gap: 10px; margin-top: 12px }
+  .A .row .btn { flex: 1 }
+  .A .prog { margin-top: 8px; height: 10px; border-radius: 99px; background: #e9eef6; box-shadow: 0 1px 2px rgb(65 93 135 / .2) inset; overflow: hidden }
+  .A .prog i { display: block; height: 100%; width: 33%; border-radius: 99px; background: var(--primary-container) }
+  .A .chips { display: flex; gap: 10px }
+  .A .chip { flex: 1; min-height: 52px; border-radius: 18px; background: #fbfcfe; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 500;
+    box-shadow: 0 1px 0 #fff inset, 0 -3px 0 rgb(65 93 135 / .1) inset, 0 8px 16px -10px rgb(65 93 135 / .5); transition: all .2s var(--ease-out) }
+  .A .chip[aria-pressed=true] { background: var(--primary-fixed); color: var(--on-primary-fixed); transform: translateY(2px);
+    box-shadow: 0 3px 8px rgb(0 27 60 / .18) inset }
+  .A .save { width: 100%; margin-top: 22px; min-height: 56px; font-size: 1.05rem }
+
+  /* ───────── B. זכוכית מוארת (Lit Glass) ───────── */
+  .B .card { position: relative; border-radius: 24px; padding: 16px; margin-bottom: 14px; background: rgb(255 255 255 / .62);
+    backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgb(255 255 255 / .9);
+    box-shadow: 0 0 0 1px rgb(65 93 135 / .06), 0 12px 30px -14px rgb(97 84 155 / .35) }
+  .B .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(14rem 6rem at 85% 0%, rgb(255 255 255 / .9), transparent 70%) }
+  .B .btn { position: relative; overflow: hidden; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 500; isolation: isolate;
+    transition: box-shadow .25s var(--ease-out), transform .15s var(--ease-out) }
+  .B .btn.p { background: var(--primary); color: #fff; box-shadow: 0 0 0 4px rgb(213 227 255 / .9), 0 12px 24px -10px rgb(65 93 135 / .8) }
+  .B .btn.p:hover { box-shadow: 0 0 0 6px rgb(213 227 255 / 1), 0 16px 28px -10px rgb(65 93 135 / .9) }
+  .B .btn.s { background: rgb(255 255 255 / .75); color: var(--primary); box-shadow: 0 0 0 1px rgb(65 93 135 / .25) inset }
+  .B .btn:active { transform: scale(.97) }
+  .B .btn .glow { position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; pointer-events: none; z-index: -1;
+    background: radial-gradient(circle, rgb(255 255 255 / .55), transparent 65%); transform: scale(0); opacity: 1; animation: glow .6s var(--ease-out) forwards }
+  .B .btn.s .glow { background: radial-gradient(circle, rgb(65 93 135 / .18), transparent 65%) }
+  @keyframes glow { to { transform: scale(1.6); opacity: 0 } }
+  .B .row { display: flex; gap: 10px; margin-top: 12px }
+  .B .row .btn { flex: 1 }
+  .B .dots { display: flex; gap: 6px; margin-top: 10px; align-items: center }
+  .B .dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--primary-container) }
+  .B .dots i.on { background: var(--primary-container); box-shadow: 0 0 0 4px rgb(90 117 161 / .18) }
+  .B .chips { display: flex; gap: 10px }
+  .B .chip { flex: 1; min-height: 52px; border-radius: 999px; background: rgb(255 255 255 / .6); border: 1px solid rgb(255 255 255 / .9); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 500;
+    box-shadow: 0 0 0 1px rgb(65 93 135 / .15) inset; transition: box-shadow .25s var(--ease-out), background-color .25s }
+  .B .chip[aria-pressed=true] { background: #fff; color: var(--on-primary-fixed); box-shadow: 0 0 0 2px var(--primary) inset, 0 0 0 5px rgb(213 227 255 / .9), 0 8px 18px -8px rgb(65 93 135 / .6) }
+  .B .save { width: 100%; margin-top: 22px; min-height: 56px; font-size: 1.05rem }
+
+  /* ───────── C. חלוקי נחל (Pebbles) ───────── */
+  .C .card { position: relative; border-radius: 30px 22px 30px 22px; padding: 16px 16px 14px; margin-bottom: 14px; background: #fff; overflow: hidden;
+    box-shadow: 0 10px 26px -16px rgb(30 37 56 / .35) }
+  .C .card.b { background: linear-gradient(#fff, #fff) padding-box; }
+  .C .card .blob { position: absolute; inset-inline-start: -30px; top: -40px; width: 140px; height: 120px; border-radius: 58% 42% 55% 45% / 50% 60% 40% 50%; opacity: .9; z-index: 0 }
+  .C .card.b .blob { background: var(--apricot) }
+  .C .card.t .blob { background: var(--lilac) }
+  .C .card > *:not(.blob) { position: relative; z-index: 1 }
+  .C .dock { display: flex; margin-top: 12px; border-radius: 999px; background: #eef2f8; padding: 4px; gap: 4px }
+  .C .dock .btn { flex: 1; min-height: 46px; border-radius: 999px; font-weight: 500; transition: transform .2s var(--ease-spring), background-color .2s }
+  .C .dock .btn.p { background: var(--primary); color: #fff; flex: 1.35; box-shadow: 0 6px 14px -6px rgb(65 93 135 / .8) }
+  .C .dock .btn.s { color: var(--primary) }
+  .C .dock .btn.s:hover { background: #fff }
+  .C .btn:active { transform: scale(.96) }
+  .C .pebbles { display: flex; gap: 6px; margin-top: 10px }
+  .C .pebbles i { width: 18px; height: 14px; border-radius: 55% 45% 50% 50% / 60% 55% 45% 40%; background: #e3e8f1 }
+  .C .pebbles i.on { background: var(--primary-container) }
+  .C .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-radius: 999px; background: #eef2f8; padding: 4px }
+  .C .seg .thumb { position: absolute; top: 4px; bottom: 4px; width: calc(50% - 4px); inset-inline-start: 4px; border-radius: 999px; background: #fff;
+    box-shadow: 0 6px 14px -6px rgb(30 37 56 / .4); transition: inset-inline-start .35s var(--ease-spring), opacity .2s; opacity: 0 }
+  .C .seg[data-v="1"] .thumb { opacity: 1 }
+  .C .seg[data-v="2"] .thumb { opacity: 1; inset-inline-start: calc(50%) }
+  .C .seg button { position: relative; min-height: 48px; border-radius: 999px; font-weight: 500; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px }
+  .C .seg button[aria-pressed=true] { color: var(--ink) }
+  .C .save { width: 100%; margin-top: 22px; min-height: 58px; border-radius: 22px 999px 999px 22px; background: var(--primary); color: #fff; font-weight: 500; font-size: 1.05rem;
+    box-shadow: 0 12px 24px -10px rgb(65 93 135 / .8); transition: transform .2s var(--ease-spring), border-radius .35s var(--ease-out) }
+  .C .save:hover { border-radius: 999px }
+  .C .save:active { transform: scale(.97) }
+
+  /* shared slider */
+  .sl { margin-top: 6px }
+  .sl .top { display: flex; justify-content: space-between; align-items: center }
+  .sl output { min-width: 48px; text-align: center; border-radius: 999px; padding: 1px 10px; background: var(--primary-fixed); color: var(--on-primary-fixed); font-weight: 600 }
+  .sl input { width: 100%; accent-color: var(--primary); margin-top: 6px }
+  .sl .ends { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted) }
+  .check { width: 18px; height: 18px }
+
+  .note { max-width: 1180px; margin: 0 auto; padding: 8px 24px 48px; color: var(--muted); font-size: .9rem }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important }
+  }
+</style>
+</head>
+<body>
+  <header class="intro">
+    <h1>שלב 1 · המעצב: שלושה כיוונים</h1>
+    <p>אותם צבעים, אותו מבנה ואותה מטרה. משתנה רק האופן שבו הדברים מוצגים ומרגישים: הכפתורים, הכרטיסים והבחירות. כל הכפתורים כאן לחיצים, אז אפשר לנסות.</p>
+    <div class="keep"><span>נשמר: הצבעים</span><span>נשמר: הגופן Rubik</span><span>נשמר: מבנה המסכים</span><span>נשמר: הטקסטים והכללים</span><span>נשמר: הנגישות</span></div>
+    <div class="swatches">הגוונים של יומי:
+      <i style="background:#415d87"></i><i style="background:#5a75a1"></i><i style="background:#d5e3ff"></i><i style="background:#e6deff"></i><i style="background:#ffdbca"></i><i style="background:#e8f2f8"></i><i style="background:#fdf0ea"></i>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- A -->
+    <section class="dir A" aria-labelledby="a-h">
+      <h2 id="a-h">א. חימר רך</h2>
+      <p class="what">כפתורים וכרטיסים ״תפוחים״ שנלחצים פנימה כמו כפתור אמיתי. מרגיש מוחשי, חמים ובטוח. הכי ״נעים למגע״ מבין השלושה.</p>
+      <div class="phone"><div class="screen">
+        <div class="topbar"><b>יומי</b><span>קווי סיוע</span></div>
+        <h3 class="h">המשימות שלי</h3>
+        <article class="card">
+          <span class="tag b">משימה התנהגותית</span> <span class="tag new">חדש</span>
+          <p class="card-title">לעלות במעלית קומה אחת</p>
+          <p class="sub">3 פעמים בשבוע · <span class="num">1 מתוך 3</span> השבוע</p>
+          <div class="prog" aria-hidden="true"><i></i></div>
+          <div class="row"><button class="btn p">דיווח</button><button class="btn s">לא ביצעתי</button></div>
+        </article>
+        <article class="card">
+          <span class="tag t">ניטור מחשבות</span>
+          <p class="card-title">לתעד מחשבה כשעולה חרדה</p>
+          <p class="sub">כשזה קורה · <span class="num">2</span> דיווחים השבוע</p>
+          <div class="row"><button class="btn p">דיווח</button><button class="btn s">לא ביצעתי</button></div>
+        </article>
+        <p class="label">איך הלך?</p>
+        <div class="chips" data-group>
+          <button class="chip" aria-pressed="true">✓ בוצע</button><button class="chip" aria-pressed="false">בוצע חלקית</button>
+        </div>
+        <div class="sl"><div class="top"><span class="label" style="margin:12px 0 0">מצוקה לפני</span><output class="num">60</output></div>
+          <input type="range" min="0" max="100" value="60" aria-label="מצוקה לפני"><div class="ends"><span>ללא עוצמה</span><span>עוצמה מרבית</span></div></div>
+        <button class="btn p save">שמירת הדיווח</button>
+      </div></div>
+    </section>
+
+    <!-- B -->
+    <section class="dir B" aria-labelledby="b-h">
+      <h2 id="b-h">ב. זכוכית מוארת</h2>
+      <p class="what">ההמשך הטבעי של העיצוב הנוכחי: זכוכית שקופה עם שולי אור, וכפתור שמתמלא באור רך מנקודת הלחיצה. הכי ״מרגש ומודרני״, והכי קרוב למה שיש היום.</p>
+      <div class="phone"><div class="screen">
+        <div class="topbar"><b>יומי</b><span>קווי סיוע</span></div>
+        <h3 class="h">המשימות שלי</h3>
+        <article class="card">
+          <span class="tag b">משימה התנהגותית</span> <span class="tag new">חדש</span>
+          <p class="card-title">לעלות במעלית קומה אחת</p>
+          <p class="sub">3 פעמים בשבוע · <span class="num">1 מתוך 3</span> השבוע</p>
+          <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+          <div class="row"><button class="btn p">דיווח</button><button class="btn s">לא ביצעתי</button></div>
+        </article>
+        <article class="card">
+          <span class="tag t">ניטור מחשבות</span>
+          <p class="card-title">לתעד מחשבה כשעולה חרדה</p>
+          <p class="sub">כשזה קורה · <span class="num">2</span> דיווחים השבוע</p>
+          <div class="row"><button class="btn p">דיווח</button><button class="btn s">לא ביצעתי</button></div>
+        </article>
+        <p class="label">איך הלך?</p>
+        <div class="chips" data-group>
+          <button class="chip" aria-pressed="true">✓ בוצע</button><button class="chip" aria-pressed="false">בוצע חלקית</button>
+        </div>
+        <div class="sl"><div class="top"><span class="label" style="margin:12px 0 0">מצוקה לפני</span><output class="num">60</output></div>
+          <input type="range" min="0" max="100" value="60" aria-label="מצוקה לפני"><div class="ends"><span>ללא עוצמה</span><span>עוצמה מרבית</span></div></div>
+        <button class="btn p save">שמירת הדיווח</button>
+      </div></div>
+    </section>
+
+    <!-- C -->
+    <section class="dir C" aria-labelledby="c-h">
+      <h2 id="c-h">ג. חלוקי נחל</h2>
+      <p class="what">צורות אורגניות ורכות, כתם צבע לכל סוג משימה, ״מעגן״ אחד לשתי הפעולות ובורר שמחליק בין ״בוצע״ ל״בוצע חלקית״. הכי חדשני ושונה מאפליקציות אחרות.</p>
+      <div class="phone"><div class="screen">
+        <div class="topbar"><b>יומי</b><span>קווי סיוע</span></div>
+        <h3 class="h">המשימות שלי</h3>
+        <article class="card b"><span class="blob" aria-hidden="true"></span>
+          <span class="tag b">משימה התנהגותית</span> <span class="tag new">חדש</span>
+          <p class="card-title">לעלות במעלית קומה אחת</p>
+          <p class="sub">3 פעמים בשבוע · <span class="num">1 מתוך 3</span> השבוע</p>
+          <div class="pebbles" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+          <div class="dock"><button class="btn p">דיווח</button><button class="btn s">לא ביצעתי</button></div>
+        </article>
+        <article class="card t"><span class="blob" aria-hidden="true"></span>
+          <span class="tag t">ניטור מחשבות</span>
+          <p class="card-title">לתעד מחשבה כשעולה חרדה</p>
+          <p class="sub">כשזה קורה · <span class="num">2</span> דיווחים השבוע</p>
+          <div class="dock"><button class="btn p">דיווח</button><button class="btn s">לא ביצעתי</button></div>
+        </article>
+        <p class="label">איך הלך?</p>
+        <div class="seg" data-v="1" data-seg>
+          <span class="thumb" aria-hidden="true"></span>
+          <button aria-pressed="true">✓ בוצע</button><button aria-pressed="false">בוצע חלקית</button>
+        </div>
+        <div class="sl"><div class="top"><span class="label" style="margin:12px 0 0">מצוקה לפני</span><output class="num">60</output></div>
+          <input type="range" min="0" max="100" value="60" aria-label="מצוקה לפני"><div class="ends"><span>ללא עוצמה</span><span>עוצמה מרבית</span></div></div>
+        <button class="save">שמירת הדיווח</button>
+      </div></div>
+    </section>
+  </main>
+
+  <p class="note">הדמיה בלבד עם נתוני הדגמה בדויים. הנקודות או הפס של ״X מתוך Y״ מציגים את אותו מספר שכבר מופיע בטקסט, ולא נתון חדש. זו הצעה, כי באפיון כתוב ״ללא גרפים״ אצל המטופל.</p>
+
+<script>
+  // choice chips (A, B): one pressed at a time
+  document.querySelectorAll('[data-group]').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return
+    g.querySelectorAll('button').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.textContent = (on ? '✓ ' : '') + x.textContent.replace('✓ ', '') })
+  }))
+  // segmented control (C): sliding thumb
+  document.querySelectorAll('[data-seg]').forEach(s => s.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return
+    const btns = [...s.querySelectorAll('button')]
+    btns.forEach((x, i) => { const on = x === b; x.setAttribute('aria-pressed', on); x.textContent = (on ? '✓ ' : '') + x.textContent.replace('✓ ', ''); if (on) s.dataset.v = i + 1 })
+  }))
+  // sliders show their number
+  document.querySelectorAll('.sl input').forEach(r => r.addEventListener('input', () => { r.closest('.sl').querySelector('output').textContent = r.value }))
+  // B: light from the touch point
+  document.querySelectorAll('.B .btn').forEach(b => b.addEventListener('pointerdown', e => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const r = b.getBoundingClientRect(), g = document.createElement('span')
+    g.className = 'glow'; g.style.left = (e.clientX - r.left) + 'px'; g.style.top = (e.clientY - r.top) + 'px'
+    b.appendChild(g); setTimeout(() => g.remove(), 650)
+  }))
+</script>
+</body>
+</html>

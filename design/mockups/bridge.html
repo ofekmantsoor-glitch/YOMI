@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומי · הגשר בין הפגישות</title>
+<link rel="stylesheet" href="lit-glass.css">
+<style>
+  /* The bridge: last session → today → next session. Time runs right to left (RTL). */
+  .bridge { border-radius: 30px; padding: 18px 14px 12px; margin-bottom: 18px }
+  .bridge svg { width: 100%; height: auto; display: block; overflow: visible }
+  .bridge .path { fill: none; stroke: rgb(65 93 135 / .2); stroke-width: 5; stroke-linecap: round }
+  .bridge .walked { fill: none; stroke: var(--primary-container); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 400; stroke-dashoffset: 400; animation: walk 1.6s .2s var(--ease-out) forwards }
+  @keyframes walk { to { stroke-dashoffset: 210 } }
+  .bridge .s { fill: var(--primary) } .bridge .s-halo { fill: var(--primary-fixed) }
+  .bridge .d { fill: #fff; stroke: rgb(65 93 135 / .35); stroke-width: 3 }
+  .bridge .d.past { fill: var(--primary-fixed); stroke: var(--primary-container) }
+  .bridge .today { fill: var(--primary); stroke: #fff; stroke-width: 4 }
+  .bridge .pulse { fill: var(--primary); opacity: .18; transform-box: fill-box; transform-origin: center; animation: pulse 3s ease-in-out infinite }
+  @keyframes pulse { 50% { transform: scale(1.5); opacity: .05 } }
+  .bridge .light { fill: #fff; stroke: var(--secondary); stroke-width: 2.5 }
+  .bridge text { font: 500 11px Rubik, sans-serif; fill: var(--muted) }
+  .bridge text.b { font-weight: 600; fill: var(--ink) }
+  .hero-day { font-size: 2.6rem; font-weight: 700; line-height: 1.05; letter-spacing: -.5px }
+  .hero-sub { color: var(--muted); margin: 6px 0 16px }
+
+  /* swipeable task deck */
+  .deck-head { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px 10px }
+  .deck-head h2 { font-size: 1.25rem; font-weight: 600 }
+  .deck { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 18px; margin-inline: -2px; scrollbar-width: none }
+  .deck::-webkit-scrollbar { display: none }
+  .deck .card { scroll-snap-align: start; margin: 0; min-height: 300px; display: flex; flex-direction: column }
+  .deck .card h3 { font-size: 1.45rem }
+  .deck .card .actions { margin-top: auto; padding-top: 14px }
+  .pager { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px }
+  .pager i { width: 8px; height: 8px; border-radius: 50%; background: rgb(65 93 135 / .25) } .pager i.on { width: 22px; border-radius: 99px; background: var(--primary) }
+
+  /* therapist desktop */
+  .desk { max-width: 1180px; margin: 0 auto 60px; padding: 0 24px }
+  .desk > h2 { font-size: 1.05rem; font-weight: 600 } .desk > p { color: var(--muted); font-size: .9rem; margin-bottom: 12px }
+  .laptop { border-radius: 26px; padding: 14px; background: #1e2538; box-shadow: 0 40px 80px -30px rgb(30 37 56 / .5) }
+  .lscreen { position: relative; border-radius: 14px; overflow: hidden; isolation: isolate; background: var(--canvas); padding: 22px 26px 28px }
+  .thead { display: flex; align-items: center; gap: 14px; margin-bottom: 16px }
+  .thead h1 { font-size: 2rem; font-weight: 700; margin-inline-end: auto }
+  .weeknav { display: flex; align-items: center; gap: 8px; color: var(--muted) }
+  .asks { border-radius: 22px; padding: 14px 18px; margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+  .asks b { font-weight: 600; margin-inline-end: 6px }
+  .ask { background: #fff; border-radius: 999px; padding: 6px 14px; font-size: .9rem; box-shadow: 0 0 0 2px var(--secondary) inset, 0 0 0 5px rgb(230 222 255 / .9) }
+  .sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px }
+  .sum { border-radius: 22px; padding: 14px 16px } .sum b { display: block; font-size: 1.05rem } .sum span { color: var(--muted); font-size: .9rem }
+  .sum .big { font-size: 1.6rem; font-weight: 700; color: var(--primary) }
+  .river { display: grid; grid-template-columns: 70px repeat(7, 1fr) 70px; gap: 8px; align-items: start; position: relative }
+  .river::before { content: ""; position: absolute; top: 33px; inset-inline: 35px; height: 5px; border-radius: 9px; background: linear-gradient(to left, var(--primary-container), rgb(65 93 135 / .2)) }
+  .pillar { display: grid; justify-items: center; gap: 6px; font-size: .8rem; color: var(--muted); text-align: center }
+  .pillar i { width: 46px; height: 46px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 7px var(--halo); position: relative; z-index: 1; margin-top: 12px }
+  .col { display: grid; gap: 8px; position: relative; z-index: 1 }
+  .col .node { justify-self: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--primary-container); margin: 24px 0 6px }
+  .col .lbl { text-align: center; font-size: .8rem; color: var(--muted); margin-top: -4px }
+  .rep { border-radius: 16px; padding: 9px 10px; font-size: .8rem; line-height: 1.35; background: rgb(255 255 255 / .8); box-shadow: 0 0 0 1px var(--glass-line), 0 8px 16px -12px rgb(65 93 135 / .6) }
+  .rep b { display: block; font-weight: 600; font-size: .82rem }
+  .rep.b { border-inline-start: 4px solid #e8a27c } .rep.t { border-inline-start: 4px solid var(--secondary) }
+  .rep.flag { box-shadow: 0 0 0 2px var(--secondary) inset, 0 0 0 5px rgb(230 222 255 / .9) }
+  .rep .mini { display: inline-block; margin-top: 4px; font-size: .72rem; color: var(--secondary); font-weight: 500 }
+</style>
+</head>
+<body>
+  <header class="page-head">
+    <h1>הגשר בין הפגישות</h1>
+    <p>רעיון אחד שמחבר את כל האפליקציה: השבוע כגשר מואר שמתחיל בפגישה הקודמת ומסתיים בבאה. אצל המטופל הוא מראה איפה הוא נמצא בשבוע. אצל המטפל אותו גשר הופך לתצוגה השבועית. אותם גוונים, מבנה ומטרה.</p>
+  </header>
+
+  <main class="stage">
+    <section class="shot" aria-labelledby="h1">
+      <h2 id="h1">מסך הבית</h2>
+      <p>היום בגדול, הגשר מתחתיו, וחפיסת משימות שמחליקים בין הכרטיסים שלה. לחצי ״דיווח״ בכרטיס.</p>
+      <label class="tod-ctl">שעה ביום (להדגמה): <output data-hour-out></output><input type="range" min="5" max="23.5" step="0.25" data-hour></label>
+      <div class="phone"><div class="screen">
+        <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="scroll">
+          <nav class="bar glass" aria-label="ניווט ראשי">
+            <span class="wordmark">יומי</span>
+            <button class="iconbtn" aria-label="נגישות"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 6M12 14.5l3 6"/></svg></button>
+            <a class="help" href="#" onclick="return false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>קווי סיוע</a>
+          </nav>
+
+          <p class="hero-day">יום רביעי</p>
+          <p class="hero-sub">23 בדצמבר. הפגישה הבאה מחר.</p>
+
+          <div class="bridge glass" role="img" aria-label="הדרך לפגישה הבאה: עברת את ימי השבוע עד היום, יום רביעי. הפגישה מחר.">
+            <svg class="path-ahead" viewBox="78 24 174 124" aria-hidden="true">
+  <defs>
+    <radialGradient id="sg"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#f6dde8"/><stop offset="1" stop-color="#f6dde8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="railg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8b7fc4"/><stop offset="1" stop-color="#e8a2b8" stop-opacity=".35"/></linearGradient><radialGradient id="orbg" cx=".35" cy=".3"><stop offset="0" stop-color="#b9aef0"/><stop offset="1" stop-color="#61549b"/></radialGradient>
+  </defs>
+  <g class="stars" aria-hidden="true"><circle cx="100" cy="36" r=".9"/><circle cx="128" cy="30" r=".7"/><circle cx="214" cy="34" r="1"/><circle cx="236" cy="48" r=".7"/><circle cx="112" cy="58" r=".6"/><circle cx="196" cy="28" r=".6"/></g>
+  <g class="sun-g"><circle class="sun-halo" r="15"/><circle class="sun" r="6.5"/></g>
+  <g class="moon-g" transform="translate(110 40)"><circle class="moon" r="6"/><circle class="moon-cut" cx="2.6" cy="-1.6" r="5.2"/></g>
+  <circle class="s-glow" cx="165.0" cy="63.6" r="30" fill="url(#sg)"/>
+  <circle class="s-orb" cx="165.0" cy="63.6" r="8"/>
+  <path class="rail" d="M91.0 142.0 L135.4 68.8"/><path class="rail" d="M239.0 142.0 L194.6 68.8"/>
+  <polygon class="pk past" style="--i:0" points="96.0,140.2 234.0,140.2 226.9,127.9 103.1,127.9"/><polygon class="pk past" style="--i:1" points="105.5,123.7 224.5,123.7 218.0,112.5 112.0,112.5"/><polygon class="pk past" style="--i:2" points="114.0,108.8 216.0,108.8 210.9,100.0 119.1,100.0"/><polygon class="pk past" style="--i:3" points="120.9,96.9 209.1,96.9 205.2,90.1 124.8,90.1"/><polygon class="pk past" style="--i:4" points="126.3,87.4 203.7,87.4 200.7,82.1 129.3,82.1"/><polygon class="pk today" style="--i:5" points="130.7,79.7 199.3,79.7 196.9,75.6 133.1,75.6"/>
+  <text class="dl" x="84.8" y="136.7" text-anchor="middle" style="font-size:13.3px">ו׳</text><text class="dl" x="96.1" y="120.8" text-anchor="middle" style="font-size:11.8px">ש׳</text><text class="dl" x="105.6" y="107.2" text-anchor="middle" style="font-size:10.6px">א׳</text><text class="dl" x="113.3" y="96.4" text-anchor="middle" style="font-size:9.6px">ב׳</text><text class="dl" x="119.4" y="87.7" text-anchor="middle" style="font-size:8.8px">ג׳</text><text class="dl now" x="124.4" y="80.6" text-anchor="middle" style="font-size:8.2px">ד׳</text>
+  <g class="me" style="--dx:0.0px;--dy:56.2px"><circle class="me-halo" cx="165.0" cy="77.6" r="9"/><circle class="me-dot" cx="165.0" cy="77.6" r="5"/></g>
+  <text class="t-lbl" x="165.0" y="49.6" text-anchor="middle">הפגישה, מחר</text>
+  <text class="t-lbl now" x="223.0" y="81.6" text-anchor="start">היום</text>
+</svg>
+          </div>
+
+          <div class="deck-head"><h2>המשימות שלי</h2><span class="kind">3 משימות</span></div>
+          <div class="deck" tabindex="0" aria-label="המשימות שלי, אפשר להחליק">
+            <article class="card glass new">
+              <div class="card-top"><span class="orb b scene" aria-hidden="true"><svg class="elev" style="--d:0s" viewBox="0 0 32 32" aria-hidden="true">
+  <rect x="9" y="3" width="14" height="27" rx="3" fill="#fff6f1" stroke="#874d2a" stroke-opacity=".35" stroke-width="1.2"/>
+  <path d="M9 12.5h2M9 19.5h2M9 26.5h2M21 12.5h2M21 19.5h2M21 26.5h2" stroke="#874d2a" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>
+  <circle class="lamp" cx="16" cy="6" r="1.6" fill="#e8a27c"/>
+  <g class="car">
+    <rect x="11.5" y="21" width="9" height="8" rx="1.6" fill="#fff" stroke="#874d2a" stroke-width="1.3"/>
+    <circle cx="16" cy="24" r="1.3" fill="#415d87"/><path d="M16 25.3v2.4" stroke="#415d87" stroke-width="1.3" stroke-linecap="round"/>
+    <rect class="door-l" x="12" y="21.6" width="4" height="6.8" fill="#f2b896"/>
+    <rect class="door-r" x="16" y="21.6" width="4" height="6.8" fill="#eaa77f"/>
+  </g>
+</svg></span><span class="kind">משימה התנהגותית</span><span class="newtag">חדש</span></div>
+              <h3>לעלות במעלית קומה אחת</h3>
+              <p class="instr">לעלות במעלית קומה אחת ולהישאר בה עד שהדלת נפתחת.</p>
+              <div class="meta"><span>3 פעמים בשבוע</span><span class="count"><span class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></span>1 מתוך 3</span></div>
+              <div class="actions"><button class="btn lit">דיווח</button><button class="btn soft">לא ביצעתי</button></div>
+            </article>
+            <article class="card glass">
+              <div class="card-top"><span class="orb t scene" aria-hidden="true"><svg class="thot" style="--d:1.4s" viewBox="0 0 32 32" aria-hidden="true">
+  <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3efff"/><stop offset="1" stop-color="#cfc4ff"/></linearGradient></defs>
+  <circle class="rise" cx="7" cy="27" r="1.6" fill="#bfb1ff"/><circle class="rise r2" cx="10" cy="23.5" r="2.3" fill="#bfb1ff"/>
+  <path class="cloud" d="M10 20.5a5 5 0 0 1-.6-9.9 6.5 6.5 0 0 1 12.4-1.6 5 5 0 0 1 2 9.6 4 4 0 0 1-3.8 1.9z" fill="url(#tg)" stroke="#61549b" stroke-width="1.2"/>
+  <circle class="td" cx="12.5" cy="15" r="1.3" fill="#61549b"/><circle class="td" cx="16.5" cy="15" r="1.3" fill="#61549b"/><circle class="td" cx="20.5" cy="15" r="1.3" fill="#61549b"/>
+  <path class="spark" d="M26 4l.8 2.2L29 7l-2.2.8L26 10l-.8-2.2L23 7l2.2-.8z" fill="#e8a27c"/>
+</svg></span><span class="kind">ניטור מחשבות</span></div>
+              <h3>לתעד מחשבה כשעולה חרדה</h3>
+              <p class="instr">כשמרגישים חרדה עולה, לכתוב מה קרה, מה הרגשת ואיזו מחשבה עלתה.</p>
+              <div class="meta"><span>כשזה קורה</span><span class="count">2 דיווחים השבוע</span></div>
+              <div class="actions"><button class="btn lit">דיווח</button><button class="btn soft">לא ביצעתי</button></div>
+            </article>
+            <article class="card glass full">
+              <div class="card-top"><span class="orb b scene" aria-hidden="true"><svg class="walk" style="--d:2.8s" viewBox="0 0 32 32" aria-hidden="true">
+  <g class="sun"><circle cx="25" cy="7" r="3" fill="#f6c39f"/><path d="M25 1.5v1.6M25 10.9v1.6M19.5 7h1.6M28.9 7h1.6M21.1 3.1l1.1 1.1M27.8 9.8l1.1 1.1M21.1 10.9l1.1-1.1M27.8 4.2l1.1-1.1" stroke="#e8a27c" stroke-width="1" stroke-linecap="round"/></g>
+  <path d="M3 29c6-2 6-7 12-8s8-5 12-7" fill="none" stroke="#874d2a" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>
+  <ellipse class="fp" cx="5.5" cy="27.2" rx="1.1" ry="1.7" fill="#874d2a" transform="rotate(-60 5.5 27.2)"/>
+  <ellipse class="fp" cx="10" cy="25.6" rx="1.1" ry="1.7" fill="#874d2a" transform="rotate(-50 10 25.6)"/>
+  <ellipse class="fp" cx="14.6" cy="21.6" rx="1.1" ry="1.7" fill="#874d2a" transform="rotate(-70 14.6 21.6)"/>
+  <ellipse class="fp" cx="19.6" cy="20.2" rx="1.1" ry="1.7" fill="#874d2a" transform="rotate(-55 19.6 20.2)"/>
+  <ellipse class="fp" cx="24" cy="16.4" rx="1.1" ry="1.7" fill="#874d2a" transform="rotate(-65 24 16.4)"/>
+</svg></span><span class="kind">משימה התנהגותית</span></div>
+              <h3>הליכה של 10 דקות</h3>
+              <p class="instr">הליכה קצרה מחוץ לבית.</p>
+              <div class="meta"><span>3 פעמים בשבוע</span><span class="count"><span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>3 מתוך 3</span></div>
+              <div class="actions"><button class="btn lit">דיווח</button><button class="btn soft">לא ביצעתי</button></div>
+            </article>
+          </div>
+          <div class="pager" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+        </div>
+
+        <section class="view report-view" hidden aria-label="דיווח">
+          <div class="view-scroll">
+            <button class="back" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>המשימות שלי</button>
+            <h1 class="r-title" data-r-title>לעלות במעלית קומה אחת</h1>
+            <p class="instr" data-r-instr></p>
+            <div class="section glass"><p class="q">איך הלך?</p>
+              <div class="choices" data-choices>
+                <button class="choice" aria-pressed="true"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>בוצע</button>
+                <button class="choice" aria-pressed="false"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>בוצע חלקית</button>
+              </div></div>
+            <div class="section glass"><div class="slider"><div class="row"><label for="rd">מצוקה לפני (רשות)</label><output for="rd">60</output></div>
+              <input id="rd" type="range" min="0" max="100" value="60"><div class="ends"><span>ללא עוצמה</span><span>עוצמה מרבית</span></div></div></div>
+            <div class="section glass"><p class="q">מתי זה היה?</p>
+              <div class="choices" data-choices><button class="choice" aria-pressed="true"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>עכשיו</button><button class="choice" aria-pressed="false"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>מועד מוקדם יותר</button></div></div>
+            <div class="section glass"><label class="toggle"><span class="txt"><b>חשוב לי לדבר על זה בפגישה</b><span>המטפל יראה את הסימון כשיעבור על השבוע לקראת הפגישה.</span></span><span class="state" aria-hidden="true">כבוי</span><input type="checkbox" role="switch" class="switch" data-switch></label></div>
+          </div>
+          <div class="savebar glass"><button class="btn lit" data-save>שמירת הדיווח</button></div>
+        </section>
+        <section class="view saved-view" hidden aria-label="אישור שמירה">
+          <div class="saved" role="status">
+            <div class="beacon" aria-hidden="true"><span class="ring"></span><span class="ring"></span>
+              <span class="core"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></div>
+            <h2>הדיווח נשמר ויהיה זמין למטפל לקראת הפגישה</h2>
+            <button class="btn lit" data-home>חזרה למשימות</button>
+          </div>
+        </section>
+
+        <section class="view notdone-view" hidden aria-label="לא ביצעתי">
+          <div class="view-scroll"><button class="back" data-home-all><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>המשימות שלי</button>
+            <h1 class="r-title" data-n-title></h1>
+            <p class="lede-s">זה בסדר. מה הפריע?</p>
+            <div class="section glass"><div class="choices col" data-choices><button class="choice row" aria-pressed="false"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>שכחתי</button><button class="choice row" aria-pressed="false"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>לא היה זמן</button><button class="choice row" aria-pressed="false"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>היה קשה מדי ונמנעתי</button><button class="choice row" aria-pressed="false"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>לא הייתה הזדמנות</button><button class="choice row" aria-pressed="false"><span class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>אחר</button></div></div>
+            <div class="section glass"><label class="q" for="nn" style="display:block">הערה <span>(רשות)</span></label><span class="note"><textarea id="nn" placeholder="אפשר לכתוב, או להקליט"></textarea></span></div>
+          </div>
+          <div class="savebar glass"><button class="btn lit" data-save-n>שמירת הדיווח</button></div>
+        </section>
+        <section class="view thought-view" hidden aria-label="ניטור מחשבות">
+          <div class="view-scroll"><button class="back" data-home-all><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>המשימות שלי</button>
+            <h1 class="r-title" data-t-title>ניטור מחשבות ביוזמתי</h1>
+            <p class="step-lbl" aria-live="polite">שלב <b data-step-n>1</b> מתוך 3</p>
+            <div class="stepbar" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+            <div class="section glass tstep" data-step="1"><label class="q" for="t1" style="display:block">מה קרה?</label><span class="note"><textarea id="t1" placeholder="אפשר לכתוב, או להקליט"></textarea></span></div>
+            <div class="section glass tstep" data-step="2" hidden><p class="q">מה הרגשת? <span>(אפשר כמה)</span></p><div class="chips-wrap" data-multi><button class="choice chip" aria-pressed="false">חרדה</button><button class="choice chip" aria-pressed="false">עצב</button><button class="choice chip" aria-pressed="false">כעס</button><button class="choice chip" aria-pressed="false">בושה</button><button class="choice chip" aria-pressed="false">אשמה</button><button class="choice chip" aria-pressed="false">בדידות</button><button class="choice chip" aria-pressed="false">תסכול</button><button class="choice chip" aria-pressed="false">אחר</button></div>
+              <div class="slider" style="margin-top:14px"><div class="row"><label for="t2">עוצמה</label><output for="t2">50</output></div><input id="t2" type="range" min="0" max="100" value="50"><div class="ends"><span>ללא עוצמה</span><span>עוצמה מרבית</span></div></div></div>
+            <div class="section glass tstep" data-step="3" hidden><label class="q" for="t3" style="display:block">איזו מחשבה עלתה לך באותו רגע?</label><span class="note"><textarea id="t3" placeholder="אפשר לכתוב בדיוק כפי שהמחשבה הופיעה"></textarea></span></div>
+          </div>
+          <div class="savebar glass two"><button class="btn soft" data-prev hidden>הקודם</button><button class="btn lit" data-next>המשך</button></div>
+        </section>
+        <section class="view records-view" hidden aria-label="התיעודים שלי">
+          <div class="view-scroll"><button class="back" data-home-all><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>המשימות שלי</button>
+            <h1 class="r-title">התיעודים שלי</h1>
+            <ul class="recs"><li class="rec glass"><span class="rec-kind b"></span><div><b>לעלות במעלית קומה אחת</b><span>בוצע, מצוקה 70 לפני ו-40 אחרי. יום ג׳ 22.12</span></div></li><li class="rec glass"><span class="rec-kind t"></span><div><b>לתעד מחשבה כשעולה חרדה</b><span>חרדה 70, בושה 40. יום ב׳ 21.12</span></div></li><li class="rec glass"><span class="rec-kind b"></span><div><b>לעלות במעלית קומה אחת</b><span>לא בוצע: היה קשה מדי ונמנעתי. יום ב׳ 21.12</span></div></li><li class="rec glass"><span class="rec-kind b"></span><div><b>הליכה של 10 דקות</b><span>בוצע. יום א׳ 20.12</span></div></li></ul>
+          </div>
+        </section>
+        <div class="sheet-wrap" data-sheet="help" hidden><div class="sheet glass" role="dialog" aria-modal="true" aria-label="קווי סיוע">
+          <div class="grab" aria-hidden="true"></div><h2>קווי סיוע</h2><p class="lede-s">אם קשה עכשיו, יש עם מי לדבר. האפליקציה לא מנוטרת בזמן אמת.</p>
+          <a class="line" href="#" onclick="return false"><b>ער״ן</b><span>עזרה ראשונה נפשית, 1201</span></a>
+          <a class="line" href="#" onclick="return false"><b>סה״ר</b><span>סיוע והקשבה ברשת, בצ׳אט</span></a>
+          <a class="line urgent" href="#" onclick="return false"><b>101</b><span>מד״א, בחירום</span></a>
+          <button class="btn soft wide" data-close>סגירה</button></div></div>
+        <div class="sheet-wrap" data-sheet="a11y" hidden><div class="sheet glass" role="dialog" aria-modal="true" aria-label="נגישות">
+          <div class="grab" aria-hidden="true"></div><h2>הגדרות תצוגה</h2>
+          <div class="slider"><div class="row"><label for="ts">גודל טקסט</label><output for="ts">100%</output></div><input id="ts" type="range" min="0" max="4" step="1" value="0" data-textsize><div class="ends"><span>רגיל</span><span>גדול</span></div></div>
+          <label class="toggle"><span class="txt"><b>ניגודיות גבוהה</b></span><input type="checkbox" role="switch" class="switch" data-a11y="contrast"></label>
+          <label class="toggle"><span class="txt"><b>הדגשת קישורים</b></span><input type="checkbox" role="switch" class="switch" data-a11y="links"></label>
+          <label class="toggle"><span class="txt"><b>עצירת אנימציות</b></span><input type="checkbox" role="switch" class="switch" data-a11y="motion"></label>
+          <button class="btn soft wide" data-close>סגירה</button></div></div>
+        <div class="sheet-wrap" data-sheet="rec" hidden><div class="sheet glass" role="dialog" aria-modal="true" aria-label="תיעוד">
+          <div class="grab" aria-hidden="true"></div><h2 data-rec-title></h2><p class="lede-s" data-rec-body></p>
+          <p class="meta-s">נערך: לא. המטפל עוד לא צפה בתיעוד הזה.</p>
+          <div class="savebar-in"><button class="btn soft" data-edit>עריכה</button><button class="btn lit" data-close>סגירה</button></div></div></div>
+        <div class="dock glass">
+          <button class="btn lit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>ניטור מחשבות ביוזמתי</button>
+          <button class="iconbtn" aria-label="התיעודים שלי"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span class="dock-label" aria-hidden="true">תיעודים</span></button>
+        </div>
+      </div></div>
+    </section>
+  </main>
+
+  <section class="desk" aria-labelledby="h2">
+    <h2 id="h2">אותו גשר אצל המטפל: התצוגה השבועית</h2>
+    <p>השבוע נמתח מפגישה לפגישה, וכל דיווח יושב ביום שבו קרה. מה שהמטופל סימן ״חשוב לי לדבר על זה״ מואר ומופיע גם למעלה.</p>
+    <div class="laptop"><div class="lscreen">
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="toast" role="status" hidden></div>
+      <div class="tpanel glass" hidden role="dialog" aria-label="דיווח מלא"><button class="iconbtn tclose" aria-label="סגירה">✕</button><h3 data-tp-title></h3><dl class="tp"><dt>סוג</dt><dd data-tp-kind></dd><dt>מה דווח</dt><dd data-tp-body></dd><dt>מועד האירוע</dt><dd data-tp-day></dd><dt>מועד ההזנה</dt><dd data-tp-day2></dd></dl><p class="meta-s">המטפל רק צופה. אין כאן עריכה.</p></div>
+      <div class="thead"><h1>ד׳ (הדגמה)</h1>
+        <div class="weeknav"><button class="iconbtn" aria-label="השבוע הקודם">›</button>17.12 עד 24.12<button class="iconbtn" aria-label="השבוע הבא">‹</button></div>
+        <button class="btn lit">הגדרת משימה</button></div>
+
+      <div class="asks glass"><b>המטופל ביקש לדבר על</b><span class="ask">לעלות במעלית · ״למה דווקא בעבודה״</span><span class="ask">מחשבה: ״עשיתי משהו לא בסדר״</span></div>
+
+      <div class="sums">
+        <div class="sum glass"><span class="kind">משימה התנהגותית</span><b>לעלות במעלית קומה אחת</b><span class="big">1 מתוך 3</span> <span>· דיווחי אי-ביצוע: 1</span></div>
+        <div class="sum glass"><span class="kind">ניטור מחשבות</span><b>לתעד מחשבה כשעולה חרדה</b><span class="big">2</span> <span>דיווחים</span></div>
+        <div class="sum glass"><span class="kind">משימה התנהגותית</span><b>הליכה של 10 דקות</b><span class="big">3 מתוך 3</span></div>
+      </div>
+
+      <div class="river">
+        <div class="pillar"><i></i>פגישה<br>ה׳ 17.12</div>
+        <div class="col"><span class="node"></span><span class="lbl">ו׳ 18</span></div>
+        <div class="col"><span class="node"></span><span class="lbl">ש׳ 19</span><div class="rep b"><b>הליכה</b>בוצע</div></div>
+        <div class="col"><span class="node"></span><span class="lbl">א׳ 20</span><div class="rep t"><b>מחשבה</b>חרדה 65</div><div class="rep b"><b>הליכה</b>בוצע</div></div>
+        <div class="col"><span class="node"></span><span class="lbl">ב׳ 21</span><div class="rep b flag"><b>מעלית</b>לא בוצע · היה קשה מדי ונמנעתי<span class="mini">חשוב לדבר בפגישה</span></div></div>
+        <div class="col"><span class="node"></span><span class="lbl">ג׳ 22</span><div class="rep b"><b>מעלית</b>בוצע · מצוקה 70 ← 40</div></div>
+        <div class="col"><span class="node"></span><span class="lbl">ד׳ 23</span><div class="rep t flag"><b>מחשבה · ביוזמתו</b>חרדה 70, בושה 40<span class="mini">חשוב לדבר בפגישה</span></div><div class="rep b"><b>הליכה</b>בוצע</div></div>
+        <div class="col"><span class="node"></span><span class="lbl">ה׳ 24</span></div>
+        <div class="pillar"><i></i>פגישה<br>ה׳ 24.12</div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="legend" aria-label="הצעות">
+    <div class="prop"><b>הגשר</b><span>מקום בשבוע, לא ביצועים: אין ציון, אין ״הצלחת״ ואין השוואה. נקודה מוארת מעל יום מסמנת שיש בו תיעוד.</span></div>
+    <div class="prop"><b>חפיסת משימות</b><span>מחליקים בין הכרטיסים. במקלדת ובקורא מסך היא רשימה רגילה.</span></div>
+    <div class="prop"><b>״המטופל ביקש לדבר על״</b><span>ההמשך של ״חשוב לי לדבר על זה בפגישה״ אצל המטפל.</span></div>
+  </section>
+<script>
+  // SMIL ignores CSS, so stop the traveling light for people who asked for less motion
+  const rm = matchMedia('(prefers-reduced-motion: reduce)')
+  const sync = () => document.querySelectorAll('.bridge svg').forEach(g => rm.matches ? g.pauseAnimations() : g.unpauseAnimations())
+  sync(); rm.addEventListener('change', sync)
+</script>
+<script>
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+  const vt = fn => (!document.startViewTransition || reduce()) ? fn() : document.startViewTransition(fn)
+  const phone = document.querySelector('.phone .screen')
+  const home = phone.querySelector('.scroll'), dock = phone.querySelector('.dock')
+  const rep = phone.querySelector('.report-view'), sav = phone.querySelector('.saved-view')
+  let card = null
+  const clearNames = () => document.querySelectorAll('[style*="view-transition-name"]').forEach(e => e.style.viewTransitionName = '')
+  phone.querySelectorAll('.deck .card .btn.lit').forEach(b => b.addEventListener('click', () => {
+    card = b.closest('.card'); clearNames()
+    card.style.viewTransitionName = 'task'; card.querySelector('h3').style.viewTransitionName = 'task-title'
+    rep.querySelector('[data-r-title]').textContent = card.querySelector('h3').textContent
+    rep.querySelector('[data-r-instr]').textContent = card.querySelector('.instr').textContent
+    vt(() => { card.style.viewTransitionName = ''; card.querySelector('h3').style.viewTransitionName = ''
+      rep.style.viewTransitionName = 'task'; rep.querySelector('[data-r-title]').style.viewTransitionName = 'task-title'
+      home.hidden = true; dock.hidden = true; rep.hidden = false })
+  }))
+  const back = () => vt(() => { rep.hidden = true; sav.hidden = true; home.hidden = false; dock.hidden = false
+      rep.style.viewTransitionName = ''; rep.querySelector('[data-r-title]').style.viewTransitionName = ''
+      if (card) { card.style.viewTransitionName = 'task'; card.querySelector('h3').style.viewTransitionName = 'task-title' } })
+  rep.querySelector('[data-back]').addEventListener('click', back)
+  rep.querySelector('[data-save]').addEventListener('click', e => {
+    clearNames(); e.currentTarget.style.viewTransitionName = 'saveorb'
+    vt(() => { e.currentTarget.style.viewTransitionName = ''; sav.querySelector('.core').style.viewTransitionName = 'saveorb'; rep.hidden = true; sav.hidden = false })
+  })
+  sav.querySelector('[data-home]').addEventListener('click', () => {
+    back()
+    const c = card && card.querySelector('.count'); if (!c) return
+    const m = c.textContent.match(/(\d+) מתוך (\d+)/)
+    if (m && +m[1] < +m[2]) {
+      const n = +m[1] + 1
+      c.lastChild.textContent = c.lastChild.textContent.replace(m[1] + ' מתוך', n + ' מתוך')
+      const dots = c.querySelectorAll('.dots i'); if (dots[n - 1]) dots[n - 1].classList.add('on', 'just')
+      c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick')
+    }
+  })
+  rep.querySelectorAll('[data-choices]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('.choice'); if (b) g.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-pressed', x === b)) }))
+  const rr = rep.querySelector('input[type=range]'); const ro = rep.querySelector('output')
+  rep.querySelectorAll('[data-switch]').forEach(x => x.addEventListener('change', () => x.closest('.toggle').querySelector('.state').textContent = x.checked ? 'פועל' : 'כבוי'))
+  const paint = () => { rr.style.setProperty('--v', rr.value + '%'); ro.textContent = rr.value }; paint(); rr.addEventListener('input', paint)
+
+  // time of day: the sun crosses the sky above the bridge, sets, and the app follows it into the night
+  const root = document.documentElement, sunG = document.querySelector('.sun-g')
+  const hourIn = document.querySelector('[data-hour]'), hourOut = document.querySelector('[data-hour-out]')
+  function setHour(h) {
+    const t = (h - 6) / 13 // 6:00 sunrise, 19:00 sunset
+    const x = 246 - Math.min(Math.max(t, 0), 1) * 160, y = 74 - Math.sin(Math.PI * Math.min(Math.max(t, 0), 1)) * 42
+    sunG.setAttribute('transform', `translate(${x.toFixed(1)} ${(t < 0 || t > 1 ? 96 : y).toFixed(1)})`)
+    root.dataset.tod = h < 5.5 || h >= 19.5 ? 'night' : h < 9.5 ? 'morning' : h < 16 ? 'day' : 'evening'
+    hourOut.textContent = String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0')
+  }
+  const now = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 }
+  hourIn.value = Math.min(Math.max(now(), 5), 23.5); setHour(+hourIn.value)
+  hourIn.addEventListener('input', () => setHour(+hourIn.value))
+  setInterval(() => { if (document.activeElement !== hourIn) { hourIn.value = now(); setHour(now()) } }, 60000)
+</script>
+<script>
+  // wiring for the rest of the buttons (mockup only, demo data)
+  const P = document.querySelector('.phone .screen')
+  const H = P.querySelector('.scroll'), D = P.querySelector('.dock')
+  const vtx = fn => (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion')) ? fn() : document.startViewTransition(fn)
+  const views = [...P.querySelectorAll('.view')]
+  const names = () => document.querySelectorAll('[style*="view-transition-name"]').forEach(e => e.style.viewTransitionName = '')
+  function open(v, src) {
+    names(); if (src) src.style.viewTransitionName = 'task'
+    vtx(() => { if (src) src.style.viewTransitionName = ''; views.forEach(x => x.hidden = true); H.hidden = true; D.hidden = true; v.hidden = false; v.style.viewTransitionName = 'task'; v.querySelector('.view-scroll') && (v.querySelector('.view-scroll').scrollTop = 0) })
+  }
+  function homeAll() { names(); vtx(() => { views.forEach(x => { x.hidden = true; x.style.viewTransitionName = '' }); H.hidden = false; D.hidden = false }) }
+  P.querySelectorAll('[data-home-all]').forEach(b => b.addEventListener('click', homeAll))
+  const sv2 = P.querySelector('.saved-view')
+  const toSaved = btn => { names(); btn.style.viewTransitionName = 'saveorb'; vtx(() => { btn.style.viewTransitionName = ''; views.forEach(x => x.hidden = true); sv2.hidden = false; sv2.querySelector('.core').style.viewTransitionName = 'saveorb' }) }
+  // single choice groups and multi chips
+  P.querySelectorAll('.notdone-view [data-choices]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('.choice'); if (b) g.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-pressed', x === b)) }))
+  P.querySelectorAll('[data-multi]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('.choice'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true') }))
+  P.querySelectorAll('.thought-view input[type=range], .sheet input[type=range]').forEach(r => { const o = r.closest('.slider').querySelector('output'); const f = () => { r.style.setProperty('--v', (r.value / r.max * 100) + '%'); if (!r.dataset.textsize) o.textContent = r.value }; f(); r.addEventListener('input', f) })
+  // "לא ביצעתי" on every card
+  const nd = P.querySelector('.notdone-view')
+  P.querySelectorAll('.deck .card .btn.soft').forEach(b => b.addEventListener('click', () => {
+    const c = b.closest('.card'); nd.querySelector('[data-n-title]').textContent = 'לא ביצעתי: ' + c.querySelector('h3').textContent
+    nd.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-pressed', 'false')); card = null; open(nd, c)
+  }))
+  nd.querySelector('[data-save-n]').addEventListener('click', e => toSaved(e.currentTarget))
+  // thought monitoring, three steps: from the dock (on your own) or from the thought card
+  const tv = P.querySelector('.thought-view'); let step = 1
+  const showStep = n => { step = n; tv.querySelectorAll('.tstep').forEach(x => x.hidden = +x.dataset.step !== n); tv.querySelector('[data-step-n]').textContent = n
+    tv.querySelectorAll('.stepbar i').forEach((x, i) => x.classList.toggle('on', i < n)); tv.querySelector('[data-prev]').hidden = n === 1
+    tv.querySelector('[data-next]').textContent = n === 3 ? 'שמירת הדיווח' : 'המשך' }
+  const openThought = (title, src) => { tv.querySelector('[data-t-title]').textContent = title; showStep(1); open(tv, src) }
+  D.querySelector('.btn.lit').addEventListener('click', e => { card = null; openThought('ניטור מחשבות ביוזמתי', e.currentTarget) })
+  P.querySelectorAll('.deck .card').forEach(c => { if (c.querySelector('.orb.t')) c.addEventListener('click', e => { if (e.target.closest('.btn.lit')) { e.stopPropagation(); card = null; openThought(c.querySelector('h3').textContent, c) } }, true) })
+  tv.querySelector('[data-next]').addEventListener('click', e => step < 3 ? vtx(() => showStep(step + 1)) : toSaved(e.currentTarget))
+  tv.querySelector('[data-prev]').addEventListener('click', () => vtx(() => showStep(step - 1)))
+  // records
+  D.querySelector('.iconbtn').addEventListener('click', e => { card = null; open(P.querySelector('.records-view'), e.currentTarget) })
+  // sheets: helplines and accessibility
+  const sheet = n => P.querySelector(`[data-sheet="${n}"]`)
+  const openSheet = n => { const w = sheet(n); w.hidden = false; requestAnimationFrame(() => w.classList.add('in')); w.querySelector('[data-close]').focus() }
+  const closeSheet = w => { w.classList.remove('in'); setTimeout(() => w.hidden = true, 250) }
+  P.querySelectorAll('.help').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openSheet('help') }))
+  P.querySelectorAll('.iconbtn[aria-label="נגישות"]').forEach(b => b.addEventListener('click', () => openSheet('a11y')))
+  P.querySelectorAll('.sheet-wrap').forEach(w => { w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-close]')) closeSheet(w) }); w.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(w) }) })
+  const ts = P.querySelector('[data-textsize]'); ts.addEventListener('input', () => { const pct = 100 + ts.value * 12.5; document.documentElement.style.fontSize = (14 * pct / 100) + 'px'; ts.closest('.slider').querySelector('output').textContent = pct + '%' })
+  P.querySelectorAll('[data-a11y]').forEach(x => x.addEventListener('change', () => document.documentElement.classList.toggle('a11y-' + x.dataset.a11y, x.checked)))
+  // therapist: week arrows and "הגדרת משימה"
+  const toast = document.querySelector('.lscreen .toast'), say = t => { toast.textContent = t; toast.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => toast.hidden = true, 2600) }
+  const wk = document.querySelector('.weeknav'), [prevW, nextW] = wk.querySelectorAll('.iconbtn'); const label = [...wk.childNodes].find(n => n.nodeType === 3 && n.textContent.trim())
+  nextW.disabled = true
+  prevW.addEventListener('click', () => { label.textContent = '10.12 עד 17.12'; prevW.disabled = true; nextW.disabled = false; say('השבוע הקודם: בהדמיה אין דיווחים לשבוע הזה') })
+  nextW.addEventListener('click', () => { label.textContent = '17.12 עד 24.12'; prevW.disabled = false; nextW.disabled = true })
+  document.querySelector('.lscreen .thead .btn.lit').addEventListener('click', () => say('מסך הגדרת משימה קיים באפליקציה, אבל לא בהדמיה הזו'))
+</script>
+<script>
+  // more wiring: records open a detail sheet; therapist reports open a read-only panel; "asked to talk about" points to its report
+  const PH = document.querySelector('.phone .screen'), recSheet = PH.querySelector('[data-sheet="rec"]')
+  PH.querySelectorAll('.rec').forEach(li => { li.tabIndex = 0; li.setAttribute('role', 'button')
+    const go = () => { recSheet.querySelector('[data-rec-title]').textContent = li.querySelector('b').textContent; recSheet.querySelector('[data-rec-body]').textContent = li.querySelector('span:not(.rec-kind)').textContent
+      recSheet.hidden = false; requestAnimationFrame(() => recSheet.classList.add('in')); recSheet.querySelector('[data-close]').focus() }
+    li.addEventListener('click', go); li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } }) })
+  recSheet.addEventListener('click', e => { if (e.target === recSheet || e.target.closest('[data-close]')) { recSheet.classList.remove('in'); setTimeout(() => recSheet.hidden = true, 250) } })
+  recSheet.addEventListener('keydown', e => { if (e.key === 'Escape') { recSheet.classList.remove('in'); setTimeout(() => recSheet.hidden = true, 250) } })
+  recSheet.querySelector('[data-edit]').addEventListener('click', e => { e.target.textContent = 'השינוי יישמר בהיסטוריית העריכות ויהיה גלוי למטפל' })
+  const tp = document.querySelector('.tpanel'), q = sel => tp.querySelector(sel)
+  document.querySelectorAll('.lscreen .rep').forEach(r => { r.tabIndex = 0; r.setAttribute('role', 'button')
+    const go = () => { const col = r.closest('.col'); q('[data-tp-title]').textContent = r.querySelector('b').textContent
+      q('[data-tp-kind]').textContent = r.classList.contains('t') ? 'תיעוד מחשבה' : (r.textContent.includes('לא בוצע') ? 'דיווח על אי-ביצוע' : 'דיווח ביצוע')
+      q('[data-tp-body]').textContent = r.textContent.replace(r.querySelector('b').textContent, '').trim()
+      const day = col.querySelector('.lbl').textContent; q('[data-tp-day]').textContent = day + ', 18:40'; q('[data-tp-day2]').textContent = day + ', 19:05'
+      tp.hidden = false; q('.tclose').focus() }
+    r.addEventListener('click', go); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } }) })
+  q('.tclose').addEventListener('click', () => tp.hidden = true)
+  tp.addEventListener('keydown', e => { if (e.key === 'Escape') tp.hidden = true })
+  const flagged = [...document.querySelectorAll('.lscreen .rep.flag')]
+  document.querySelectorAll('.lscreen .ask').forEach((a, i) => { a.tabIndex = 0; a.setAttribute('role', 'button')
+    const go = () => { const r = flagged[i]; if (!r) return; r.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); r.focus({ preventScroll: true }) }
+    a.addEventListener('click', go); a.addEventListener('keydown', e => { if (e.key === 'Enter') go() }) })
+</script>
+</body>
+</html>
