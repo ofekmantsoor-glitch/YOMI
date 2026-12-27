@@ -519,3 +519,9 @@ html.a11y-contrast .screen .glass { backdrop-filter: none; border: 2px solid #1e
 .tpanel h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 8px }
 .tclose { position: absolute; top: 10px; inset-inline-end: 10px }
 .tp { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 10px } .tp dt { color: var(--muted) } .tp dd { margin: 0 }
+
+/* Fewer loops: only "today" and the task illustrations keep moving (clouds drift by request).
+   The session glow, the sun halo and today's plank glow play once when the screen opens. */
+.path-ahead .s-glow, .path-ahead .sun-halo { animation-iteration-count: 2 }
+.path-ahead .pk.today { animation: none }
+.bridge .light, .bridge .s-halo.next, .bridge .pulse { animation-iteration-count: 1 }
