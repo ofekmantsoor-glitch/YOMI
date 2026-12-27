@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומי · הגשר בין הפגישות</title>
+<meta name="description" content="הצעת עיצוב ליומי: השבוע כגשר בין שתי פגישות, אצל המטופל בטלפון ואצל המטפל במחשב.">
+<style>
+/* Hallmark · shape: two screens on one bridge · genre: editorial · theme: custom · job: try · idea: "the week drawn as a bridge from one session to the next" · vibe: "calm, lit, held, between two sessions"
+ * paper: #f6f9fc · accent: #415d87 · display: Noto Sans Hebrew · body: Noto Sans Hebrew · hero: the day set large over the bridge · nav: wordmark, one icon, the helplines · footer: none (app screens) · imagery: none, the product built · signature: the bridge between sessions, walked up to today
+ * axes: cool-light/sans/brand-blue · posture: app screen · contrast: pass · fold: pass · redesign: full · v2.0.0 */
+/* Hallmark · pre-emit critique: P2 H2 E2 S3 R2 V2 · weakest: E, the glass gave way to opaque paper layers so the light now lives in the accent rings and the bridge */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&display=swap");
+@import url("./tokens.css");
+@import url("./base.css");
+
+body { background: var(--color-paper); }
+button { color: inherit; border: 0; background: none; cursor: pointer; }
+.page { max-width: 1240px; margin-inline: auto; padding: var(--space-xl) var(--space-lg) var(--space-2xl); }
+.intro h1 { font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; }
+.intro p { color: var(--color-muted); margin-top: var(--space-xs); max-width: 62ch; }
+.shots { display: grid; grid-template-columns: minmax(0, 392px) minmax(0, 1fr); gap: var(--space-xl); margin-top: var(--space-xl); align-items: start; }
+@media (max-width: 1000px) { .shots { grid-template-columns: minmax(0, 1fr); } }
+.cap { font-size: var(--text-sm); color: var(--color-muted); margin-bottom: var(--space-xs); }
+
+/* screens: plain panels, no drawn device */
+.screen { position: relative; background: var(--color-paper); border: var(--rule-hair) solid var(--color-line); border-radius: 28px; overflow: hidden; box-shadow: var(--shadow-raised); }
+.phone { height: 800px; }
+.phone .scroll { height: 100%; overflow-y: auto; padding: var(--space-md) var(--space-md) 112px; scrollbar-width: none; }
+
+/* top bar */
+.bar { display: flex; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-lg); }
+.wordmark { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); margin-inline-end: auto; }
+.icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-pill); color: var(--color-accent); }
+.help { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding-inline: var(--space-md); border-radius: var(--radius-pill); color: var(--color-accent); font-weight: 500; text-decoration: none; box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent-2); }
+
+/* controls, eight states */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding-inline: var(--space-lg); border-radius: var(--radius-pill); font-weight: 500;
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
+.btn.primary { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: 0 0 0 4px var(--color-accent-soft), 0 12px 24px -12px var(--color-accent); }
+.btn.primary:hover { background: var(--color-accent-2); box-shadow: 0 0 0 6px var(--color-accent-soft), 0 14px 28px -12px var(--color-accent); }
+.btn.quiet { background: var(--color-paper-2); color: var(--color-accent); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule); }
+.btn.quiet:hover { box-shadow: inset 0 0 0 2px var(--color-accent-2); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible, .icon:focus-visible, .help:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.btn:disabled, .btn[aria-busy="true"] { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+.icon:hover, .help:hover { background: var(--color-accent-soft); }
+
+/* hero: the day, then the bridge */
+.day { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-display); }
+.lede { color: var(--color-muted); margin: var(--space-xs) 0 var(--space-md); }
+.bridge { background: var(--color-paper-2); border-radius: var(--radius-card); padding: var(--space-md) var(--space-sm) var(--space-sm); box-shadow: var(--shadow-card); margin-bottom: var(--space-lg); }
+.bridge svg { width: 100%; height: auto; overflow: visible; }
+.bridge .path { fill: none; stroke: var(--color-line); stroke-width: 6; stroke-linecap: round; }
+.bridge .walked { fill: none; stroke: var(--color-accent-2); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 400; stroke-dashoffset: 210; }
+.bridge .halo { fill: var(--color-accent-soft); }
+.bridge .session { fill: var(--color-accent); }
+.bridge .past { fill: var(--color-accent-soft); stroke: var(--color-accent-2); stroke-width: 3; }
+.bridge .ahead { fill: var(--color-paper-2); stroke: var(--color-rule); stroke-width: 3; }
+.bridge .today { fill: var(--color-accent); stroke: var(--color-paper-2); stroke-width: 4; }
+.bridge .ring { fill: none; stroke: var(--color-accent-2); stroke-width: 2; opacity: 0.5; }
+.bridge .entry { fill: var(--color-lilac-strong); }
+.bridge text { font-family: var(--font-body); font-size: 12px; fill: var(--color-muted); }
+.bridge text.strong { fill: var(--color-ink); font-weight: 600; }
+
+/* tasks */
+.tasks-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-sm); }
+.tasks-head h2 { font-size: var(--text-lg); font-weight: 600; }
+.meta-s { font-size: var(--text-sm); color: var(--color-muted); }
+.deck { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--space-sm); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-md); scrollbar-width: none; }
+.task { scroll-snap-align: start; display: flex; flex-direction: column; min-height: 312px; background: var(--color-paper-2); border-radius: var(--radius-card); padding: var(--space-md); box-shadow: var(--shadow-card); }
+.task.new { box-shadow: 0 0 0 4px var(--color-accent-soft), var(--shadow-card); }
+.kindrow { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+.sq { width: 12px; height: 12px; border-radius: 3px; }
+.sq.b { background: var(--color-apricot-ink); } .sq.t { background: var(--color-lilac-strong); }
+.flag-new { margin-inline-start: auto; font-weight: 600; color: var(--color-on-accent-soft); background: var(--color-accent-soft); border-radius: var(--radius-inner); padding: var(--space-3xs) var(--space-xs); }
+.task h3 { font-size: var(--text-xl); font-weight: 600; line-height: 1.25; margin: var(--space-sm) 0 var(--space-2xs); }
+.instr { color: var(--color-muted); }
+.progress { display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
+.progress strong { color: var(--color-ink); font-weight: 600; }
+.actions { display: flex; gap: var(--space-xs); margin-top: auto; padding-top: var(--space-md); }
+.actions .primary { flex: 1.4; } .actions .quiet { flex: 1; }
+
+/* thumb dock */
+.dock { position: absolute; inset-inline: var(--space-sm); bottom: var(--space-sm); display: flex; gap: var(--space-xs); align-items: center; padding: var(--space-xs); border-radius: var(--radius-card); background: var(--color-paper-2); box-shadow: 0 0 0 var(--rule-hair) var(--color-line), var(--shadow-raised); }
+.dock .primary { flex: 1; min-height: 52px; }
+.dock .icon { width: 52px; height: 52px; }
+
+/* therapist */
+.desk { padding: var(--space-lg); }
+.dhead { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg); flex-wrap: wrap; }
+.dhead h2 { font-size: var(--text-2xl); font-weight: 700; margin-inline-end: auto; }
+.weeknav { display: flex; align-items: center; gap: var(--space-2xs); color: var(--color-muted); }
+.asks { background: var(--color-paper-2); border-radius: var(--radius-card); padding: var(--space-md); box-shadow: 0 0 0 2px var(--color-lilac-strong), var(--shadow-card); margin-bottom: var(--space-lg); }
+.asks h3 { font-size: var(--text-md); font-weight: 600; margin-bottom: var(--space-xs); }
+.asks ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2xs); }
+.sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-lg); }
+.sum { background: var(--color-paper-2); border-radius: var(--radius-card); padding: var(--space-md); box-shadow: var(--shadow-card); }
+.sum b { display: block; font-weight: 600; margin-top: var(--space-2xs); }
+.big { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.river { position: relative; display: grid; grid-template-columns: 72px repeat(7, minmax(0, 1fr)) 72px; gap: var(--space-xs); }
+.river::before { content: ""; position: absolute; top: 34px; inset-inline: 36px; height: 6px; border-radius: 6px; background: var(--color-line); }
+.pillar, .col { position: relative; display: grid; gap: var(--space-xs); align-content: start; text-align: center; font-size: var(--text-xs); color: var(--color-muted); }
+.pillar i { justify-self: center; width: 48px; height: 48px; margin-top: var(--space-sm); border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 8px var(--color-accent-soft); }
+.node { justify-self: center; width: 24px; height: 24px; margin-top: var(--space-lg); border-radius: 50%; background: var(--color-paper-2); box-shadow: 0 0 0 3px var(--color-accent-2); }
+.rep { text-align: start; background: var(--color-paper-2); border-radius: var(--radius-inner); padding: var(--space-xs); font-size: var(--text-xs); color: var(--color-ink-2); box-shadow: var(--shadow-card); }
+.rep b { display: flex; align-items: center; gap: var(--space-2xs); font-weight: 600; color: var(--color-ink); }
+.rep.asked { box-shadow: 0 0 0 2px var(--color-lilac-strong), var(--shadow-card); }
+.rep .note { display: block; margin-top: var(--space-2xs); color: var(--color-lilac-ink); font-weight: 600; }
+
+.proposals { margin-top: var(--space-xl); color: var(--color-muted); font-size: var(--text-sm); max-width: 75ch; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="intro">
+    <h1>הגשר בין הפגישות</h1>
+    <p>השבוע של המטופל כגשר מפגישה לפגישה. אותו גשר מופיע בטלפון של המטופל ובמחשב של המטפל.</p>
+  </header>
+
+  <div class="shots">
+    <section aria-labelledby="p-cap">
+      <p class="cap" id="p-cap">מטופל, טלפון: מסך הבית</p>
+      <div class="screen phone">
+        <div class="scroll">
+          <nav class="bar" aria-label="ניווט ראשי">
+            <span class="wordmark">יומי</span>
+            <button class="icon" aria-label="נגישות"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5l-3 6M12 14.5l3 6"/></svg></button>
+            <a class="help" href="#help">קווי סיוע</a>
+          </nav>
+
+          <h1 class="day">יום רביעי</h1>
+          <p class="lede">23 בדצמבר. הפגישה הבאה מחר.</p>
+
+          <div class="bridge" role="img" aria-label="השבוע מהפגישה ביום חמישי הקודם עד הפגישה מחר. היום יום רביעי.">
+            <svg viewBox="0 0 330 124">
+              <path class="path" d="M300 60 C250 10, 200 10, 165 60 S 80 110, 30 60"/>
+              <path class="walked" d="M300 60 C250 10, 200 10, 165 60 S 80 110, 30 60"/>
+              <circle class="halo" cx="300" cy="60" r="21"/><circle class="session" cx="300" cy="60" r="13"/>
+              <circle class="halo" cx="30" cy="60" r="21"/><circle class="session" cx="30" cy="60" r="13"/>
+              <circle class="past" cx="262" cy="31" r="7"/><circle class="past" cx="225" cy="24" r="7"/><circle class="past" cx="190" cy="36" r="7"/>
+              <circle class="past" cx="155" cy="72" r="7"/><circle class="past" cx="120" cy="92" r="7"/>
+              <circle class="ring" cx="85" cy="94" r="17"/><circle class="today" cx="85" cy="94" r="10"/>
+              <circle class="ahead" cx="55" cy="80" r="7"/>
+              <circle class="entry" cx="225" cy="9" r="4"/><circle class="entry" cx="155" cy="56" r="4"/><circle class="entry" cx="85" cy="74" r="4"/>
+              <text x="300" y="100" text-anchor="middle">פגישה</text>
+              <text x="85" y="122" text-anchor="middle" class="strong">היום</text>
+              <text x="30" y="100" text-anchor="middle" class="strong">מחר</text>
+            </svg>
+          </div>
+
+          <div class="tasks-head"><h2>המשימות שלי</h2><span class="meta-s num">3 משימות</span></div>
+          <div class="deck" tabindex="0" role="list" aria-label="המשימות שלי">
+            <article class="task new" role="listitem">
+              <div class="kindrow"><span class="sq b" aria-hidden="true"></span>משימה התנהגותית<span class="flag-new">חדש</span></div>
+              <h3>לעלות במעלית קומה אחת</h3>
+              <p class="instr">לעלות במעלית קומה אחת ולהישאר בה עד שהדלת נפתחת.</p>
+              <p class="progress"><span>3 פעמים בשבוע</span><strong class="num">1 מתוך 3 השבוע</strong></p>
+              <div class="actions"><button class="btn primary">דיווח</button><button class="btn quiet">לא ביצעתי</button></div>
+            </article>
+            <article class="task" role="listitem">
+              <div class="kindrow"><span class="sq t" aria-hidden="true"></span>ניטור מחשבות</div>
+              <h3>לתעד מחשבה כשעולה חרדה</h3>
+              <p class="instr">כשמרגישים חרדה עולה, לכתוב מה קרה, מה הרגשת ואיזו מחשבה עלתה.</p>
+              <p class="progress"><span>כשזה קורה</span><strong class="num">2 דיווחים השבוע</strong></p>
+              <div class="actions"><button class="btn primary">דיווח</button><button class="btn quiet">לא ביצעתי</button></div>
+            </article>
+            <article class="task" role="listitem">
+              <div class="kindrow"><span class="sq b" aria-hidden="true"></span>משימה התנהגותית</div>
+              <h3>הליכה של 10 דקות</h3>
+              <p class="instr">הליכה קצרה מחוץ לבית.</p>
+              <p class="progress"><span>3 פעמים בשבוע</span><strong class="num">3 מתוך 3 השבוע</strong></p>
+              <div class="actions"><button class="btn primary">דיווח</button><button class="btn quiet">לא ביצעתי</button></div>
+            </article>
+          </div>
+        </div>
+        <div class="dock">
+          <button class="btn primary">ניטור מחשבות ביוזמתי</button>
+          <button class="icon" aria-label="התיעודים שלי"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-cap">
+      <p class="cap" id="t-cap">מטפל, מחשב: התצוגה השבועית</p>
+      <div class="screen desk">
+        <div class="dhead">
+          <h2>ד׳ (הדגמה)</h2>
+          <div class="weeknav"><button class="icon" aria-label="השבוע הקודם"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><span class="num">17.12 עד 24.12</span><button class="icon" aria-label="השבוע הבא" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+          <button class="btn primary">הגדרת משימה</button>
+        </div>
+
+        <div class="asks">
+          <h3>המטופל ביקש לדבר על</h3>
+          <ul><li>לעלות במעלית: ״למה דווקא בעבודה״</li><li>מחשבה: ״עשיתי משהו לא בסדר״</li></ul>
+        </div>
+
+        <div class="sums">
+          <div class="sum"><span class="meta-s">משימה התנהגותית</span><b>לעלות במעלית קומה אחת</b><span class="big">1 מתוך 3</span><p class="meta-s">דיווחי אי-ביצוע: 1</p></div>
+          <div class="sum"><span class="meta-s">ניטור מחשבות</span><b>לתעד מחשבה כשעולה חרדה</b><span class="big">2</span><p class="meta-s">דיווחים</p></div>
+          <div class="sum"><span class="meta-s">משימה התנהגותית</span><b>הליכה של 10 דקות</b><span class="big">3 מתוך 3</span></div>
+        </div>
+
+        <div class="river" role="list" aria-label="השבוע לפי ימים">
+          <div class="pillar" role="listitem"><i aria-hidden="true"></i>פגישה<br><span class="num">ה׳ 17.12</span></div>
+          <div class="col" role="listitem"><span class="node" aria-hidden="true"></span>ו׳ 18</div>
+          <div class="col" role="listitem"><span class="node" aria-hidden="true"></span>ש׳ 19<div class="rep"><b><span class="sq b" aria-hidden="true"></span>הליכה</b>בוצע</div></div>
+          <div class="col" role="listitem"><span class="node" aria-hidden="true"></span>א׳ 20<div class="rep"><b><span class="sq t" aria-hidden="true"></span>מחשבה</b>חרדה <span class="num">65</span></div><div class="rep"><b><span class="sq b" aria-hidden="true"></span>הליכה</b>בוצע</div></div>
+          <div class="col" role="listitem"><span class="node" aria-hidden="true"></span>ב׳ 21<div class="rep asked"><b><span class="sq b" aria-hidden="true"></span>מעלית</b>לא בוצע: היה קשה מדי ונמנעתי<span class="note">חשוב לדבר בפגישה</span></div></div>
+          <div class="col" role="listitem"><span class="node" aria-hidden="true"></span>ג׳ 22<div class="rep"><b><span class="sq b" aria-hidden="true"></span>מעלית</b>בוצע, מצוקה <span class="num">70</span> לפני ו-<span class="num">40</span> אחרי</div></div>
+          <div class="col" role="listitem"><span class="node" aria-hidden="true"></span>ד׳ 23<div class="rep asked"><b><span class="sq t" aria-hidden="true"></span>מחשבה ביוזמתו</b>חרדה <span class="num">70</span>, בושה <span class="num">40</span><span class="note">חשוב לדבר בפגישה</span></div><div class="rep"><b><span class="sq b" aria-hidden="true"></span>הליכה</b>בוצע</div></div>
+          <div class="col" role="listitem"><span class="node" aria-hidden="true"></span>ה׳ 24</div>
+          <div class="pillar" role="listitem"><i aria-hidden="true"></i>פגישה<br><span class="num">ה׳ 24.12</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="proposals">הצעות לאישור הצוות: הגשר, חפיסת המשימות, ו״המטופל ביקש לדבר על״ אצל המטפל. נתוני הדגמה בדויים.</p>
+</div>
+</body>
+</html>
